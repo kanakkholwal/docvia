@@ -42,7 +42,8 @@ const asComponent = (value: unknown) => value as Component<Record<string, unknow
 		{#if resolved}
 			{@const Custom = asComponent(resolved.component)}
 			<div data-hid={node.id} class="docvia-component-wrapper">
-				<Custom {...node.props}>
+				<!-- Registry defaults first, the node's own attributes on top, as at compile time. -->
+				<Custom {...resolved.defaultProps} {...node.props}>
 					{#if node.children}<Nodes nodes={node.children} {registry} {components} />{/if}
 				</Custom>
 			</div>

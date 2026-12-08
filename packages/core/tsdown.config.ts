@@ -28,6 +28,7 @@ export default defineConfig(
 			"source/macro-runtime": "src/source/macro-runtime.ts",
 			"source/runtime": "src/source/runtime.ts",
 			"ssr/index": "src/ssr/index.ts",
+			"site/index": "src/site/index.ts",
 			"react/index": "src/react/index.ts",
 			// `client` imports react-dom/client, so it stays out of the SSR entry.
 			"react/client": "src/react/client.ts",

@@ -100,6 +100,46 @@ describe("docvia() hooks", () => {
 		expect(plugin.resolveId("docvia:source")).toBeNull();
 	});
 
+	it("serves virtual:docvia/site from the config's site", async () => {
+		const ctx = { environment: { config: { consumer: "server" } } };
+		const bare = await setup("build");
+		expect(bare.resolveId("virtual:docvia/site")).toBe("\0virtual:docvia/site");
+		expect(await bare.load.call(ctx, "\0virtual:docvia/site")).toContain(
+			"export const site = undefined;",
+		);
+
+		const site = { name: "Acme", template: "atlas", navbar: { label: "Docs" } };
+		const plugin = docvia({ ...config, site }) as unknown as Hooks;
+		await plugin.config({ root: appRoot });
+		plugin.configResolved({ root: appRoot, command: "build" });
+		await plugin.buildStart();
+		const code = await plugin.load.call(ctx, "\0virtual:docvia/site");
+		expect(code).toContain('"label": "Docs"');
+		expect(code).toContain("export default site;");
+	});
+
+	it("stops the build on an invalid site and warns on unknown fields", async () => {
+		const invalid = docvia({
+			...config,
+			site: { name: "Acme", template: "" },
+		}) as unknown as Hooks;
+		await invalid.config({ root: appRoot });
+		invalid.configResolved({ root: appRoot, command: "build" });
+		expect(() => invalid.buildStart()).toThrow(
+			/Invalid `site` in docvia.config:\n {2}x site.template: must be a non-empty string/,
+		);
+
+		const warnings: string[] = [];
+		const typo = docvia({
+			...config,
+			site: { name: "Acme", template: "atlas", navbr: {} } as never,
+		}) as unknown as Hooks;
+		await typo.config({ root: appRoot });
+		typo.configResolved({ root: appRoot, command: "build" });
+		await typo.buildStart.call({ warn: (m: string) => warnings.push(m) });
+		expect(warnings).toEqual(['site: site.navbr: unknown field "navbr"']);
+	});
+
 	it("adds runtime packages to optimizeDeps and ssr.noExternal", async () => {
 		const plugin = docvia({
 			...config,

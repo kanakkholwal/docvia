@@ -347,11 +347,14 @@ body {
 	color: var(--muted);
 }
 
-/* ── Focus ring ── brand violet, since an ink ring is invisible on #16171D. */
-:where(a, button, input, select, textarea, [tabindex]):focus-visible {
-	outline: 2px solid var(--focus);
-	outline-offset: 2px;
-	border-radius: var(--radius-sm);
+/* ── Focus ring ── brand violet, since an ink ring is invisible on #16171D. In the base layer, so a
+   component's own `outline-none` + ring utilities (baby-ui, the template previews) still win. */
+@layer base {
+	:where(a, button, input, select, textarea, [tabindex]):focus-visible {
+		outline: 2px solid var(--focus);
+		outline-offset: 2px;
+		border-radius: var(--radius-sm);
+	}
 }
 
 /* ── Reduced motion ── */

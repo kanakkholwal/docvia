@@ -20,6 +20,13 @@ const published = new Set(
 );
 
 describe("dependenciesFor", () => {
+	it("adds the build-time icon packages for a layout template", () => {
+		expect(dependenciesFor("sveltekit", "atlas").dev).toEqual(
+			expect.arrayContaining(["lucide-static", "simple-icons"]),
+		);
+		expect(dependenciesFor("sveltekit").dev).not.toContain("lucide-static");
+	});
+
 	it("installs only packages that exist in this repo, never subpaths", () => {
 		for (const framework of [
 			"next",

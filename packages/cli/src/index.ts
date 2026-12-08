@@ -39,6 +39,7 @@ function buildProgram(): Command {
 		)
 		.option("-y, --yes", "Accept detected defaults without prompting", false)
 		.option("-f, --force", "Overwrite files that already exist", false)
+		.option("--template <name>", "Layout template: atlas (SvelteKit)")
 		.action(
 			async (
 				dir: string,
@@ -48,6 +49,7 @@ function buildProgram(): Command {
 					install: boolean;
 					yes: boolean;
 					force: boolean;
+					template?: string;
 				},
 			) => {
 				await runInit({ dir, ...opts });

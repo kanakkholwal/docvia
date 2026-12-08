@@ -54,3 +54,6 @@ export {
 	resolveConfigPath,
 	resolveProject,
 } from "./config";
+
+/** Site config checks and build-time icon resolution, for hosts that render template previews. */
+export { checkSite, generateSiteModule, resolveSiteIcons } from "./site";

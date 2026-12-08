@@ -6,6 +6,7 @@ import { basename, join, relative, resolve } from "node:path";
 import type { ComponentConfig, docviaConfig } from "@docvia/core";
 import { JSONIFY_TYPE_DECL } from "@docvia/core/schema";
 import { globSync } from "tinyglobby";
+import { generateSiteModule, resolveSiteIcons } from "./site";
 
 export interface CollectionData {
 	name: string;
@@ -305,6 +306,15 @@ function generateEnvDts(collections: readonly CollectionData[]): string {
 			`  export const docviaSource: Source & { collections: { ${sourceMap} } };`,
 			"}",
 		].join("\n");
+	const siteDecl = (id: string): string =>
+		[
+			`declare module '${id}' {`,
+			"  import type { SiteConfig } from '@docvia/core/site';",
+			"  export const site: SiteConfig | undefined;",
+			"  export const icons: Record<string, string>;",
+			"  export default site;",
+			"}",
+		].join("\n");
 	const registryDecl = (id: string): string =>
 		[
 			`declare module '${id}' {`,
@@ -319,9 +329,11 @@ function generateEnvDts(collections: readonly CollectionData[]): string {
 		sourceDecl("virtual:docvia/source"),
 		sourceDecl("virtual:docvia/source/browser"),
 		registryDecl("virtual:docvia/registry"),
+		siteDecl("virtual:docvia/site"),
 		sourceDecl("docvia/source"),
 		sourceDecl("docvia/source/browser"),
 		registryDecl("docvia/registry"),
+		siteDecl("docvia/site"),
 	].join("\n\n")}\n`;
 }
 
@@ -351,7 +363,23 @@ export async function emitTypeDeclarations(
 	]);
 }
 
-/** Write `source.ts`, `browser.ts`, `registry.ts` and the type files, for non-Vite hosts. */
+/** Writes `site.ts` into `outDir` for hosts without virtual modules (Next.js). */
+export async function emitSiteModule(
+	outDir: string,
+	config: docviaConfig,
+	projectRoot = process.cwd(),
+): Promise<string[]> {
+	const dir = resolve(outDir);
+	await mkdir(dir, { recursive: true });
+	const { icons, warnings } = resolveSiteIcons(config.site, projectRoot);
+	await writeIfChanged(
+		join(dir, "site.ts"),
+		generateSiteModule(config.site, true, icons),
+	);
+	return warnings;
+}
+
+/** Write `source.ts`, `browser.ts`, `registry.ts`, `site.ts` and the type files, for non-Vite hosts. */
 export async function emitModuleGraphFiles(
 	args: EmitModuleGraphArgs,
 ): Promise<void> {
@@ -367,6 +395,14 @@ export async function emitModuleGraphFiles(
 		writeIfChanged(
 			join(outDir, "registry.ts"),
 			generateRegistryTs(config, projectRoot, outDir),
+		),
+		writeIfChanged(
+			join(outDir, "site.ts"),
+			generateSiteModule(
+				config.site,
+				true,
+				resolveSiteIcons(config.site, projectRoot).icons,
+			),
 		),
 		emitTypeDeclarations(args),
 	]);

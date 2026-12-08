@@ -5,7 +5,7 @@ let { eyebrow, title, description }: Props = $props();
 
 <header class="mb-10 border-b border-dashed border-hairline-strong pb-8">
 	{#if eyebrow}
-		<span class="font-mono text-xs text-brand-ink">{eyebrow.toLowerCase()}</span>
+		<span class="text-sm font-medium text-brand-ink">{eyebrow}</span>
 	{/if}
 	<h1 class="mt-3 text-4xl font-semibold tracking-tight text-ink md:text-5xl">
 		{title}

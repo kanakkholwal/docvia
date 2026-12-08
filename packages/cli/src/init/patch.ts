@@ -57,10 +57,43 @@ function insertImport(s: MagicString, program: Node, line: string): void {
 	else s.prepend(`${line}\n`);
 }
 
-/** Adds `docvia()` as the first Vite plugin. */
-export function patchViteConfig(file: string): PatchResult {
-	const code = readFileSync(file, "utf8");
-	if (code.includes("@docvia/build/vite")) return { file };
+/**
+ * Adds `docvia()` as the first Vite plugin, and `tailwindcss()` when `tailwind` is set (layout
+ * templates are built on Tailwind v4) and the config does not load it yet.
+ */
+export function patchViteConfig(
+	file: string,
+	{ tailwind = false }: { tailwind?: boolean } = {},
+): PatchResult {
+	let code = readFileSync(file, "utf8");
+	let changed = false;
+	if (!code.includes("@docvia/build/vite")) {
+		code = addVitePlugin(
+			file,
+			code,
+			"docvia()",
+			'import { docvia } from "@docvia/build/vite";',
+		);
+		changed = true;
+	}
+	if (tailwind && !code.includes("@tailwindcss/vite")) {
+		code = addVitePlugin(
+			file,
+			code,
+			"tailwindcss()",
+			'import tailwindcss from "@tailwindcss/vite";',
+		);
+		changed = true;
+	}
+	return changed ? { file, code } : { file };
+}
+
+function addVitePlugin(
+	file: string,
+	code: string,
+	call: string,
+	importLine: string,
+): string {
 	const { program } = parseSync(file, code) as unknown as { program: Node };
 	let plugins: Node | undefined;
 	walk(program, (n) => {
@@ -88,12 +121,12 @@ export function patchViteConfig(file: string): PatchResult {
 			code
 				.slice(code.lastIndexOf("\n", first.start) + 1, first.start)
 				.trim() === "";
-		s.prependLeft(first.start, ownLine ? `docvia(),\n${indent}` : "docvia(), ");
+		s.prependLeft(first.start, ownLine ? `${call},\n${indent}` : `${call}, `);
 	} else {
-		s.appendLeft(plugins.start + 1, "docvia()");
+		s.appendLeft(plugins.start + 1, call);
 	}
-	insertImport(s, program, 'import { docvia } from "@docvia/build/vite";');
-	return { file, code: s.toString() };
+	insertImport(s, program, importLine);
+	return s.toString();
 }
 
 /** Wraps the exported Next config in `withDocvia()`. */

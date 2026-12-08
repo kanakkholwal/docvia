@@ -1,4 +1,5 @@
 import type { StandardSchemaV1 } from "@standard-schema/spec";
+import type { SiteConfig } from "../site/types";
 
 // Error System
 
@@ -335,6 +336,8 @@ export interface docviaConfig {
 		readonly name: string;
 		readonly options: Readonly<Record<string, unknown>>;
 	};
+	/** Branding, navigation and template data for the site's layouts. See `defineSite()`. */
+	readonly site?: SiteConfig;
 }
 
 // Search Types

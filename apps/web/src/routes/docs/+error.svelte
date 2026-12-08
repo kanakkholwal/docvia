@@ -16,7 +16,7 @@ const message = $derived(dev ? (page.error?.message ?? "Unknown error") : "An un
 </svelte:head>
 
 <section class="py-4">
-	<span class="font-mono text-xs text-brand-ink">{notFound ? "404 · not found" : `${status} · error`}</span>
+	<span class="text-sm font-medium text-brand-ink">{notFound ? "404 · not found" : `${status} · error`}</span>
 	<h1 class="mt-3 text-4xl font-semibold tracking-tight text-ink md:text-5xl">
 		{notFound ? "No page in the docs here." : "This page failed to render."}
 	</h1>

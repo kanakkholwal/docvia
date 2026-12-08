@@ -13,7 +13,7 @@ import type { docviaConfig } from "@docvia/core";
 import type { CompileService } from "../index";
 import type { NextConfig } from "next";
 
-export { defineConfig } from "@docvia/core";
+export { defineConfig, defineSite } from "@docvia/core";
 
 export interface DocviaNextOptions {
 	/** Path to docvia.config.ts relative to project root (default: './docvia.config.ts') */
@@ -241,6 +241,7 @@ export function withDocvia(options: DocviaNextOptions = {}) {
 			const sourceAlias = resolve(outDir, "source.ts");
 			const browserAlias = resolve(outDir, "browser.ts");
 			const registryAlias = resolve(outDir, "registry.ts");
+			const siteAlias = resolve(outDir, "site.ts");
 
 			// Loader options must be JSON-serializable (Turbopack passes them
 			// across a worker boundary), so the loader receives paths and loads
@@ -272,6 +273,7 @@ export function withDocvia(options: DocviaNextOptions = {}) {
 					config.resolve.alias["docvia/source/browser"] = browserAlias;
 					config.resolve.alias["docvia/source"] = sourceAlias;
 					config.resolve.alias["docvia/registry"] = registryAlias;
+					config.resolve.alias["docvia/site"] = siteAlias;
 
 					// In-place markdown loader: transform `*.md?docvia` imports
 					// (emitted into .docvia/source.ts and browser.ts) through docvia's compiler.
@@ -312,6 +314,7 @@ export function withDocvia(options: DocviaNextOptions = {}) {
 							registryAlias,
 							turbopackRoot,
 						),
+						"docvia/site": _toTurbopackAliasPath(siteAlias, turbopackRoot),
 					},
 					rules: {
 						...existingTurbopack.rules,
@@ -350,6 +353,18 @@ async function init(
 	const { config, configPath } = await resolveProject({
 		configPath: options.configPath,
 	});
+
+	// Every app gets `docvia/site`, including the `defineDocs()` ones that return early below.
+	const { checkSite } = await import("../site");
+	const { emitSiteModule } = await import("../emit");
+	for (const issue of checkSite(config, configPath)) {
+		logger.warn(`site: ${issue.path}: ${issue.message}`);
+	}
+	const iconWarnings = await emitSiteModule(
+		resolve(config.outDir ?? ".docvia"),
+		config,
+	);
+	for (const warning of iconWarnings) logger.warn(`site: ${warning}`);
 
 	// `defineDocs()` apps compile lazily through the loaders; no `.docvia` output needed.
 	const macroFiles = options.macroFiles ?? DEFAULT_MACRO_FILES;
