@@ -6,7 +6,7 @@ import { defineSite, type SiteConfig } from "@docvia/core/site";
  * an icon, run `pnpm templates:icons` to regenerate icons.json.
  */
 export const previewSite = defineSite({
-	name: "Lumen",
+	name: "Atlas",
 	description: "An open-source event store.",
 	template: "preview",
 	theme: {
@@ -138,17 +138,17 @@ export const previewSite = defineSite({
 				items: [
 					{
 						title: "Events",
-						description: "The shape of an event and the fields Lumen adds.",
+						description: "The shape of an event and the fields Atlas adds.",
 						href: "/docs/concepts/events",
 					},
 					{
 						title: "Configuration",
-						description: "Every option in lumen.config.ts, with defaults.",
+						description: "Every option in atlas.config.ts, with defaults.",
 						href: "/docs/guides/configuration",
 					},
 					{
 						title: "CLI",
-						description: "Every lumen command and flag.",
+						description: "Every atlas command and flag.",
 						href: "/docs/reference/cli",
 					},
 					{

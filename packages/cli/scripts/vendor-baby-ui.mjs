@@ -23,9 +23,11 @@ if (!id) {
 }
 const here = dirname(fileURLToPath(import.meta.url));
 const layout = join(here, "..", "templates", "layouts", id);
-const { items } = JSON.parse(
-	readFileSync(join(layout, "baby-ui.json"), "utf8"),
-);
+// The template's meta.json lists its components; "tokens" brings the theme they share.
+const items = [
+	...JSON.parse(readFileSync(join(layout, "meta.json"), "utf8")).components,
+	"tokens",
+];
 const out = join(layout, "svelte", "vendor");
 const ALIAS = "#v";
 

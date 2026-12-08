@@ -9,18 +9,19 @@ export interface Dependencies {
 	readonly dev: readonly string[];
 }
 
-/**
- * What layout templates need: the vendored baby-ui components' imports, Tailwind v4 to style them,
- * and the two icon sets `lucide:`/`si:` refs resolve from at build time.
- */
-const TEMPLATE: Dependencies = {
-	runtime: ["bits-ui", "clsx", "tailwind-merge", "tailwind-variants"],
-	dev: ["tailwindcss", "@tailwindcss/vite", "lucide-static", "simple-icons"],
-};
+/** Layout templates style with Tailwind v4 and resolve `lucide:`/`si:` icons at build time. */
+const TEMPLATE_DEV = [
+	"tailwindcss",
+	"@tailwindcss/vite",
+	"lucide-static",
+	"simple-icons",
+];
 
 export function dependenciesFor(
 	framework: Framework,
 	template?: string,
+	/** What the template's components import (`planComponents().packages`). */
+	componentPackages: readonly string[] = [],
 ): Dependencies {
 	// Every framework needs the same two packages; the React or Svelte bindings are subpaths of core.
 	if (framework === "standalone")
@@ -29,12 +30,12 @@ export function dependenciesFor(
 		runtime: [
 			"@docvia/core",
 			"@docvia/search",
-			...(template ? TEMPLATE.runtime : []),
+			...(template ? componentPackages : []),
 		],
 		dev: [
 			"@docvia/build",
 			"@docvia/plugin-shiki",
-			...(template ? TEMPLATE.dev : []),
+			...(template ? TEMPLATE_DEV : []),
 		],
 	};
 }

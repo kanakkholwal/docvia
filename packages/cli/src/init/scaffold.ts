@@ -1,6 +1,7 @@
 import { existsSync, readdirSync, readFileSync } from "node:fs";
 import { join, relative } from "node:path";
 import { fileURLToPath } from "node:url";
+import { type ComponentPlan, resolveComponents } from "./components";
 import { importSpecifier, type Project } from "./detect";
 
 export interface PlannedFile {
@@ -52,6 +53,8 @@ export interface LayoutTemplateMeta {
 	readonly description: string;
 	/** UI frameworks it ships for: "svelte" covers SvelteKit. */
 	readonly frameworks: readonly string[];
+	/** baby-ui components `init` installs into `_template/vendor/`, with what they import. */
+	readonly components: readonly string[];
 }
 
 /** Framework of an app -> the template implementation it takes. */
@@ -96,8 +99,9 @@ export default defineConfig({ sourceDir: "content/docs" });
 export function planFiles(project: Project, template?: string): PlannedFile[] {
 	const { root, framework, srcDir, routesDir } = project;
 	const entries: Array<[from: string, to: string]> = [];
-	const copyTree = (from: string, to: string) => {
+	const copyTree = (from: string, to: string, skip?: string) => {
 		for (const file of listFiles(join(TEMPLATES, from))) {
+			if (skip && file.startsWith(join(TEMPLATES, from, skip))) continue;
 			entries.push([
 				file,
 				join(root, to, relative(join(TEMPLATES, from), file)),
@@ -112,7 +116,8 @@ export function planFiles(project: Project, template?: string): PlannedFile[] {
 		copyTree("sveltekit-layout/src/lib", join(srcDir, "lib"));
 		copyTree("sveltekit-layout/src/routes", routesDir);
 		copyTree("sveltekit/src/routes/api", join(routesDir, "api"));
-		copyTree(`layouts/${template}/svelte`, slots);
+		// Components are their own step: see planComponents.
+		copyTree(`layouts/${template}/svelte`, slots, "vendor");
 		// The real contract replaces the template's in-repo re-export of it.
 		entries.push([
 			join(TEMPLATES, "layouts", "svelte", "contract.ts"),
@@ -161,4 +166,40 @@ export function planFiles(project: Project, template?: string): PlannedFile[] {
 		files.push({ path, content: STANDALONE_CONFIG, exists: existsSync(path) });
 	}
 	return files;
+}
+
+export interface PlannedComponent {
+	readonly name: string;
+	readonly files: PlannedFile[];
+}
+
+/** A template's components, as files under `_template/vendor/`, and the packages they import. */
+export function planComponents(
+	project: Project,
+	template: string,
+): { components: PlannedComponent[]; packages: ComponentPlan["packages"] } {
+	const meta = layoutTemplates().find((t) => t.id === template);
+	const vendor = join(TEMPLATES, "layouts", template, "svelte", "vendor");
+	const plan = resolveComponents(vendor, meta?.components ?? []);
+	const dest = join(
+		project.root,
+		project.routesDir,
+		"docs",
+		"_template",
+		"vendor",
+	);
+	return {
+		packages: plan.packages,
+		components: plan.components.map((c) => ({
+			name: c.name,
+			files: c.files.map((f) => {
+				const path = join(dest, f);
+				return {
+					path,
+					content: readFileSync(join(vendor, f), "utf8"),
+					exists: existsSync(path),
+				};
+			}),
+		})),
+	};
 }

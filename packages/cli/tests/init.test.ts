@@ -10,6 +10,7 @@ import {
 } from "../src/init/patch";
 import {
 	layoutTemplates,
+	planComponents,
 	planFiles,
 	templateProblem,
 } from "../src/init/scaffold";
@@ -224,6 +225,38 @@ describe("planFiles with the atlas template", () => {
 			"navigation: site?.navigation",
 		);
 		expect(byPath("page.md/+server.ts")).not.toContain("~lib");
+	});
+
+	it("leaves components to their own step and installs exactly what the slots import", async () => {
+		await pkg({ dependencies: { "@sveltejs/kit": "3" } });
+		const project = detectProject(root);
+		const paths = planFiles(project, "atlas").map((f) => rel(f.path));
+		expect(paths.some((p) => p.includes("_template/vendor/"))).toBe(false);
+
+		const { components, packages } = planComponents(project, "atlas");
+		const vendored = new Set(
+			components.flatMap((c) => c.files.map((f) => rel(f.path))),
+		);
+		expect(components[0]?.name).toBe("theme");
+		expect(vendored).toContain("src/routes/docs/_template/vendor/baby-ui.css");
+		// Every `vendor/ui/<name>` a slot imports must be a listed component.
+		const listed = new Set(components.map((c) => c.name));
+		for (const path of paths.filter((p) => /_template\/.*\.svelte$/.test(p))) {
+			const code =
+				planFiles(project, "atlas").find((f) => rel(f.path) === path)
+					?.content ?? "";
+			for (const [, name] of code.matchAll(/vendor\/ui\/([\w-]+)\//g))
+				expect(listed, `${path} imports ${name}`).toContain(name);
+		}
+		expect(packages).toEqual(
+			expect.arrayContaining([
+				"bits-ui",
+				"clsx",
+				"tailwind-merge",
+				"tailwind-variants",
+			]),
+		);
+		expect(packages).not.toContain("svelte");
 	});
 
 	it("lists templates from their meta.json and explains unsupported frameworks", () => {

@@ -7,6 +7,7 @@
 		CommandEmpty,
 		CommandFooter,
 		CommandGroup,
+		CommandHeader,
 		CommandHint,
 		CommandInput,
 		CommandItem,
@@ -105,10 +106,11 @@
 	<Shortcut shortcut="mod+k" size="sm" variant="ghost" class="hidden md:inline-flex" />
 </Button>
 
-<CommandDialog bind:open label="Search docs" description="Search pages and sections">
+<CommandDialog bind:open variant="framed" label="Search docs" description="Search pages and sections">
 	<Command shouldFilter={false}>
+		<CommandHeader>Search docs</CommandHeader>
 		<CommandInput placeholder="Search docs" value={query} oninput={(e) => search(e.currentTarget.value)} />
-		<CommandList class="pt-1">
+		<CommandList>
 			{#if query.trim()}
 				{#if !loading}<CommandEmpty>No results for "{query}".</CommandEmpty>{/if}
 				{#each groups as [page, hits] (page)}
@@ -133,7 +135,6 @@
 		<CommandFooter>
 			<CommandHint keys={['↑', '↓']}>Move</CommandHint>
 			<CommandHint keys={['↵']}>Open</CommandHint>
-			<CommandHint keys={['Esc']}>Close</CommandHint>
 		</CommandFooter>
 	</Command>
 </CommandDialog>

@@ -103,6 +103,20 @@
 	}
 }
 
+/* command */
+@layer baby-ui {
+	.scroll-area {
+		scrollbar-width: thin;
+		scrollbar-color: var(--border-strong) transparent;
+	}
+	.group\/slider:has(
+			[data-slot="slider-thumb"]:is([data-active], [data-dragging])
+		)
+		.slider-glide {
+		--slider-glide: var(--duration-instant);
+	}
+}
+
 /* field */
 @layer baby-ui {
 	.group\/slider:has(
@@ -732,6 +746,16 @@
 }
 
 /* toggle */
+@layer baby-ui {
+	.group\/slider:has(
+			[data-slot="slider-thumb"]:is([data-active], [data-dragging])
+		)
+		.slider-glide {
+		--slider-glide: var(--duration-instant);
+	}
+}
+
+/* toggle-group */
 @layer baby-ui {
 	.group\/slider:has(
 			[data-slot="slider-thumb"]:is([data-active], [data-dragging])

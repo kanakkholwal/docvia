@@ -2,5 +2,17 @@
 	"id": "atlas",
 	"name": "Atlas",
 	"description": "Product docs with top tabs, an icon sidebar, a card home page and a Copy page menu.",
-	"frameworks": ["svelte"]
+	"frameworks": ["svelte"],
+	"components": [
+		"alert",
+		"button",
+		"card",
+		"command",
+		"docs-nav",
+		"sheet",
+		"shortcut",
+		"split-button",
+		"table-of-contents",
+		"theme-toggle"
+	]
 }
