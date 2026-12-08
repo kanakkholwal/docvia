@@ -78,5 +78,4 @@ CI handles version bumps and publishing automatically — see
 If you're digging into how the compiler works, start with:
 
 - [MODES.md](./MODES.md) — the build / dev / SSR breakdown.
-- [DESIGN.md](./DESIGN.md) — design decisions and the IR pipeline.
 - [documentation.md](./documentation.md) — architecture notes.

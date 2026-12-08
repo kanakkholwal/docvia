@@ -16,7 +16,7 @@ let {
 	stagger = "none",
 	staggerMs = 32,
 	durationMs = 450,
-	size = "md",
+	size = "default",
 	motion = "slide",
 	to,
 	active: activeProp,
@@ -184,8 +184,8 @@ const classes = $derived(
 	<span class="sr-only">{text}</span>
 	<span class="roll-text__track select-none" aria-hidden="true">
 		{#each segments as segment, index (segment.key)}
-			{#if stagger === "word" && index > 0}{" "}{/if}
-			<span
+			<!-- `{/if}` touches the unit: a newline between them renders as a leading space. -->
+			{#if stagger === "word" && index > 0}{" "}{/if}<span
 				class="roll-unit"
 				style="--roll-delay: {segment.delay}ms; --roll-unit-duration: {durationMs}ms"
 			>

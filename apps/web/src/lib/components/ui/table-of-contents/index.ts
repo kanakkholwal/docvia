@@ -18,4 +18,8 @@ export {
 	type TocTrack,
 	thumbStyle,
 } from "./toc-core";
-export { type TableOfContentsVariant, tableOfContents } from "./variants";
+export {
+	type TableOfContentsSize,
+	type TableOfContentsVariant,
+	tableOfContents,
+} from "./variants";

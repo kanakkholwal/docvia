@@ -62,7 +62,7 @@ function tone(status: string): string {
 <div class="flex flex-col">
 	<Panel>
 		<div class="flex items-center gap-3 px-3 py-2.5">
-			<MethodBadge method={operation.method} size="md" />
+			<MethodBadge method={operation.method} size="default" />
 			<ApiPath path={operation.path} class="flex-1 text-sm" />
 			{#if operation.deprecated}<Badge variant="destructive" size="sm">Deprecated</Badge>{/if}
 			<CopyButton text={`${server}${operation.path}`} iconOnly label="Copy URL" copiedLabel="URL copied" />

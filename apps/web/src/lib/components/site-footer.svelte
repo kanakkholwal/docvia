@@ -42,17 +42,17 @@ function toTop() {
 </script>
 
 <footer class="mx-auto w-full max-w-page px-5 pb-10 sm:px-10 lg:px-16">
-	<div class="grid grid-cols-2 gap-x-6 gap-y-10 border-t border-dashed border-hairline-strong pt-10 sm:grid-cols-[1.4fr_1fr_1fr_1fr]">
+	<div class="grid grid-cols-2 gap-x-6 gap-y-10 pt-10 sm:grid-cols-[1.4fr_1fr_1fr_1fr]">
 		<div class="col-span-2 flex flex-col gap-3 sm:col-span-1">
 			<p class="font-pixel text-2xl text-ink">docvia.</p>
 			<p class="max-w-64 text-sm text-pretty text-muted">
 				Markdown docs, built into your React or Svelte app. No second site to host.
 			</p>
-			<p class="font-mono text-xs text-muted tabular-nums">CLI v{VERSION} · packages MIT</p>
+			<p class="text-xs text-muted tabular-nums">CLI v{VERSION} · packages MIT</p>
 		</div>
 		{#each columns as col}
 			<nav aria-label={col.title} class="dim-list flex flex-col gap-2.5 text-sm">
-				<p class="font-mono text-xs text-muted">{col.title}</p>
+				<p class="text-xs text-muted">{col.title}</p>
 				{#each col.links as link}
 					<a
 						href={link.href}
@@ -65,7 +65,7 @@ function toTop() {
 			</nav>
 		{/each}
 	</div>
-	<div class="mt-12 flex items-center justify-between gap-4 font-mono text-xs text-muted">
+	<div class="mt-12 flex items-center justify-between gap-4 text-xs text-muted">
 		<span>© {new Date().getFullYear()} docvia</span>
 		<button type="button" onclick={toTop} class="group/roll inline-flex items-center gap-1 transition-colors hover:text-ink">
 			<RollText text="Back to top" groupHover size="sm" class="cursor-[inherit] text-xs" />

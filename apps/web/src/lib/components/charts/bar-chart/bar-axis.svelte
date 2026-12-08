@@ -1,12 +1,12 @@
 <svelte:options namespace="svg" />
 
 <script lang="ts">
-import { useChart } from "#lib/components/charts/chart/context.js";
 import { fittedTicks, X_TICK_GAP, Y_TICK_GAP } from "#lib/components/charts/chart/core.js";
 import { CHART_DURATION, CHART_EASE_CSS } from "#lib/components/charts/chart/motion.js";
+import { useChart } from "#lib/components/charts/chart/context.js";
 import { cn } from "#lib/cn.js";
-import { useBarChart } from "./context";
 import { barChart } from "./variants";
+import { useBarChart } from "./context";
 
 let {
 	side,

@@ -26,3 +26,6 @@ benchmarks/results/
 .env
 .env.*
 !.env.example
+
+# baby-ui CLI undo snapshots (lock.json stays tracked: pnpm baby-ui:css reads it)
+apps/web/.baby-ui/history/

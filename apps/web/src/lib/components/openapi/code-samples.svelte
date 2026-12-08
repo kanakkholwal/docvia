@@ -1,7 +1,14 @@
 <script lang="ts">
 import type { ApiExample } from "@docvia/plugin-openapi/source";
 import { onMount } from "svelte";
-import { CodeBlock } from "#lib/components/ui/code-block/index.ts";
+import {
+	CodeBlock,
+	CodeBlockActions,
+	CodeBlockContent,
+	CodeBlockCopyButton,
+	CodeBlockHeader,
+	CodeBlockTitle,
+} from "#lib/components/ui/code-block/index.ts";
 import { Tabs, TabsList, TabsTrigger } from "#lib/components/ui/tabs/index.ts";
 import { chooseSampleLanguage, restoreSampleLanguage, sampleLanguage } from "./sample-language.svelte.ts";
 
@@ -30,8 +37,8 @@ function select(next: string) {
 </script>
 
 {#if selected}
-	<CodeBlock code={selected.code} html={selected.html} language={selected.label} class={className}>
-		{#snippet header()}
+	<CodeBlock class={className}>
+		<CodeBlockHeader>
 			{#if samples.length > 1}
 				<Tabs value={value} onValueChange={select} variant="soft" size="sm">
 					<TabsList>
@@ -41,8 +48,10 @@ function select(next: string) {
 					</TabsList>
 				</Tabs>
 			{:else}
-				<span class="px-1 font-medium text-muted text-xs">{selected.label}</span>
+				<CodeBlockTitle>{selected.label}</CodeBlockTitle>
 			{/if}
-		{/snippet}
+			<CodeBlockActions><CodeBlockCopyButton value={selected.code} /></CodeBlockActions>
+		</CodeBlockHeader>
+		<CodeBlockContent code={selected.code} html={selected.html} style="max-height: 24rem" />
 	</CodeBlock>
 {/if}

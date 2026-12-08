@@ -1,6 +1,6 @@
 <script lang="ts">
-import type { ChartConfig } from "./context";
 import { chartStyleCss } from "./core";
+import type { ChartConfig } from "./context";
 
 let { id, config }: { id: string; config: ChartConfig } = $props();
 

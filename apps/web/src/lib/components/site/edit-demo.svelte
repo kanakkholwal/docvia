@@ -39,11 +39,11 @@ onMount(() => {
 	<ul class="-mx-1 overflow-hidden rounded-lg">
 		{#each files as file, i}
 			{@const hot = active === i}
-			<li class="border-b border-dashed border-hairline-strong last:border-0">
+			<li>
 				<button
 					type="button"
 					onclick={() => edit(i)}
-					class="row relative flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left font-mono text-sm transition-[background-color,scale] duration-(--duration-fast) hover:bg-ink/[0.03] active:scale-(--press-scale-row)"
+					class="row relative flex w-full items-center justify-between gap-3 px-4 py-2.5 text-left text-sm transition-[background-color,scale] duration-(--duration-fast) hover:bg-ink/[0.03] active:scale-(--press-scale-row)"
 					data-hot={hot}
 					data-compiling={hot && compiling}
 				>
@@ -55,7 +55,7 @@ onMount(() => {
 			</li>
 		{/each}
 	</ul>
-	<p class="mt-3 font-mono text-xs text-muted">
+	<p class="mt-3 text-xs text-muted">
 		{active === null ? "Click a file to edit it." : `1 of ${files.length} pages recompiled, ${files.length - 1} served from cache.`}
 	</p>
 </div>

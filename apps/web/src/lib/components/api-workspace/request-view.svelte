@@ -85,7 +85,7 @@ const ago = (at: number) => {
 <div class="flex min-h-0 flex-1 flex-col" role="presentation" {onkeydown}>
 	<div class="flex shrink-0 flex-wrap items-center gap-2 border-border border-b px-4 py-2.5">
 		{#if op}
-			<h1 class="font-display text-ink text-lg tracking-tight">{op.summary}</h1>
+			<h1 class="font-semibold text-ink text-lg tracking-tight">{op.summary}</h1>
 			{#if op.deprecated}<Badge variant="destructive" size="sm">Deprecated</Badge>{/if}
 			{#if docsUrl}
 				<a href={docsUrl} class="ml-auto inline-flex items-center gap-1.5 text-muted text-xs hover:text-ink">
@@ -94,7 +94,7 @@ const ago = (at: number) => {
 			{/if}
 		{:else if draft}
 			<input
-				class="min-w-0 flex-1 bg-transparent font-display text-ink text-lg tracking-tight outline-none"
+				class="min-w-0 flex-1 bg-transparent font-semibold text-ink text-lg tracking-tight outline-none"
 				bind:value={draft.name}
 				oninput={changed}
 				aria-label="Request name"

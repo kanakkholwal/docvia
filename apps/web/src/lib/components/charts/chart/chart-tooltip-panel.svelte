@@ -1,10 +1,10 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
 import { cn } from "#lib/cn.js";
-import { portal, setActivePoint, useActivePoint } from "./context";
 import type { ActivePoint } from "./core";
 import { CHART_SPRING, Spring } from "./motion";
 import { chartTooltip } from "./variants";
+import { portal, setActivePoint, useActivePoint } from "./context";
 
 let {
 	anchor,
@@ -107,7 +107,7 @@ $effect(() => () => {
 	data-slot="chart-tooltip"
 	data-open={anchor ? "" : undefined}
 	aria-hidden="true"
-	class="pointer-events-none absolute z-30 opacity-0 transition-opacity duration-[var(--duration-exit)] ease-[var(--ease-out)] data-open:opacity-100 data-open:duration-(--duration-instant)"
+	class="pointer-events-none absolute z-30 opacity-0 transition-opacity duration-[var(--duration-exit)] ease-[var(--ease-ui-out)] data-open:opacity-100 data-open:duration-(--duration-instant)"
 >
 	<div
 		bind:this={panel}

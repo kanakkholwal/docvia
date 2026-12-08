@@ -3,8 +3,8 @@
 <script lang="ts">
 import { type Playback, prefersReducedMotion, tween } from "#lib/components/charts/chart/motion.js";
 import { SWEEP_MS, SWEEP_STOPS, skeletonHeights } from "./bar-core";
-import { useBarChart } from "./context";
 import { barChart } from "./variants";
+import { useBarChart } from "./context";
 
 const SKELETON_BARS = 12;
 const chart = useBarChart();

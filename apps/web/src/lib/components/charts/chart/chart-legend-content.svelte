@@ -2,9 +2,9 @@
 import type { Component } from "svelte";
 import { cn } from "#lib/cn.js";
 import Toggle from "#lib/components/ui/toggle/toggle.svelte";
-import { useChart } from "./context";
 import { seriesColor } from "./core";
 import { type ChartLegendAlign, chartLegend } from "./variants";
+import { useChart } from "./context";
 
 let {
 	align = "center",

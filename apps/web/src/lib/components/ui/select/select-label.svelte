@@ -8,5 +8,5 @@ let { class: classProp, ...rest }: SelectPrimitive.GroupHeadingProps = $props();
 <SelectPrimitive.GroupHeading
 	{...rest}
 	data-slot="select-label"
-	class={cn("px-2.5 py-1.5 font-medium text-muted-foreground text-xs", classProp)}
+	class={cn("px-2 py-1.5 font-medium text-muted-foreground text-xs", classProp)}
 />

@@ -2,9 +2,9 @@
 
 <script lang="ts">
 import { cn } from "#lib/cn.js";
-import { useCartesian } from "./context";
 import type { ChartPhase } from "./core";
 import { type ChartReferenceTone, chartReferenceArea } from "./variants";
+import { useCartesian } from "./context";
 
 let {
 	y1,

@@ -1,11 +1,11 @@
 import { tv, type VariantProps } from "tailwind-variants";
 
 export const rollText = tv({
-	base: "roll-text relative inline-block cursor-default",
+	base: "roll-text relative inline-block cursor-default rounded-sm outline-none focus-visible:ring-2 focus-visible:ring-ring disabled:opacity-50",
 	variants: {
 		size: {
 			sm: "text-sm",
-			md: "text-base",
+			default: "text-base",
 			lg: "text-lg",
 		},
 		/** Slide rolls a second copy up; tilt tips each letter back while its copy flips up in 3D. */
@@ -14,7 +14,7 @@ export const rollText = tv({
 			tilt: "roll-text--tilt",
 		},
 	},
-	defaultVariants: { size: "md", motion: "slide" },
+	defaultVariants: { size: "default", motion: "slide" },
 });
 
 export type RollTextSize = NonNullable<VariantProps<typeof rollText>["size"]>;

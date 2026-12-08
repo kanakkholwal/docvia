@@ -1,12 +1,19 @@
 <script lang="ts">
+import { afterNavigate } from "$app/navigation";
 import { page } from "$app/state";
 import Sidebar from "#lib/components/docs/sidebar.svelte";
 import Toc from "#lib/components/docs/toc.svelte";
 import SiteFooter from "#lib/components/site-footer.svelte";
-import SiteHeader from "#lib/components/site-header.svelte";
+import SiteNavbar from "#lib/components/site/site-navbar.svelte";
+import { Sheet, SheetContent, SheetHeader, SheetTitle } from "#lib/components/ui/sheet/index.ts";
+import { PanelLeft } from "@lucide/svelte";
 import type { LayoutProps } from "./$types";
 
 let { children, data }: LayoutProps = $props();
+
+// The navbar's own mobile sheet holds site links; the docs tree gets its own sheet below it.
+let navOpen = $state(false);
+afterNavigate(() => (navOpen = false));
 
 // The current page's headings (from the [...slug] server load) feed the TOC.
 const headings = $derived(
@@ -15,11 +22,24 @@ const headings = $derived(
 );
 </script>
 
-<SiteHeader>
-	{#snippet mobileNav()}
-		<Sidebar tree={data.tree} mobile />
-	{/snippet}
-</SiteHeader>
+<SiteNavbar />
+
+<div class="mx-auto max-w-page px-5 pt-2 sm:px-10 lg:hidden">
+	<button
+		type="button"
+		onclick={() => (navOpen = true)}
+		class="inline-flex h-9 items-center gap-2 rounded-lg px-3 text-sm text-muted transition-colors duration-(--duration-fast) hover:bg-ink/[0.06] hover:text-ink"
+	>
+		<PanelLeft class="size-4" />
+		Docs menu
+	</button>
+</div>
+<Sheet bind:open={navOpen}>
+	<SheetContent side="left" class="overflow-y-auto">
+		<SheetHeader><SheetTitle>Docs</SheetTitle></SheetHeader>
+		<div class="px-4 pb-6"><Sidebar tree={data.tree} mobile /></div>
+	</SheetContent>
+</Sheet>
 
 <div class="mx-auto flex max-w-page px-5 sm:px-10 lg:px-16">
 	<aside class="hidden w-60 shrink-0 border-r border-dashed border-hairline-strong lg:block">

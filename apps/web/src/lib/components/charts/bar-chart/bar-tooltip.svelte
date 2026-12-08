@@ -6,8 +6,8 @@ import ChartTooltipContent from "#lib/components/charts/chart/chart-tooltip-cont
 import ChartTooltipPanel from "#lib/components/charts/chart/chart-tooltip-panel.svelte";
 import { useActivePoint } from "#lib/components/charts/chart/context.js";
 import { cn } from "#lib/cn.js";
-import { useBarChart } from "./context";
 import { barChart } from "./variants";
+import { useBarChart } from "./context";
 
 let {
 	content,

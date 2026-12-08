@@ -2,13 +2,13 @@
 
 <script lang="ts">
 import { untrack } from "svelte";
-import { useChart } from "#lib/components/charts/chart/context.js";
 import { seriesColor } from "#lib/components/charts/chart/core.js";
+import { useChart } from "#lib/components/charts/chart/context.js";
 import { cn } from "#lib/cn.js";
+import { type BarLineCap, barChart } from "./variants";
 import BarDepth from "./bar-depth.svelte";
 import BarSquares from "./bar-squares.svelte";
 import { useBarChart } from "./context";
-import { type BarLineCap, barChart } from "./variants";
 
 let {
 	dataKey,

@@ -3,8 +3,8 @@
 Marketing / landing site for docvia.
 
 - **Stack**: SvelteKit + Svelte 5 (runes) + TypeScript
-- **Styling**: Tailwind CSS v4 + design tokens from [DESIGN.md](../../DESIGN.md)
-- **Components**: shadcn-svelte–style vendored primitives in `src/lib/components/ui/`
+- **Styling**: Tailwind CSS v4; tokens and the design direction live in `src/app.css`
+- **Components**: baby-ui, vendored in `src/lib/components/` by `@baby-ui/cli`; after any `baby-ui add`, run `pnpm baby-ui:css`
 
 ## Development
 

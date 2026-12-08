@@ -4,7 +4,7 @@ import { page } from "$app/state";
 import RequestLog from "#lib/components/site/request-log.svelte";
 import Wordmark from "#lib/components/site/wordmark.svelte";
 import SiteFooter from "#lib/components/site-footer.svelte";
-import SiteHeader from "#lib/components/site-header.svelte";
+import SiteNavbar from "#lib/components/site/site-navbar.svelte";
 import { Button } from "#lib/components/ui/button/index.ts";
 import { ArrowRight } from "@lucide/svelte";
 
@@ -20,13 +20,13 @@ const message = $derived(page.error?.message ?? "Unknown error");
 	<meta name="robots" content="noindex" />
 </svelte:head>
 
-<SiteHeader />
+<SiteNavbar />
 
 <main id="main" tabindex="-1" class="mx-auto max-w-page px-5 pt-14 outline-none sm:px-10 sm:pt-20 lg:px-16">
 	<div class="grid items-center gap-12 lg:grid-cols-[1.1fr_1fr]">
 		<div class="flex flex-col max-lg:items-center max-lg:text-center">
 			<span class="rise font-mono text-xs text-brand-ink">{notFound ? "404 · not found" : `${status} · error`}</span>
-			<h1 class="rise mt-5 font-display text-5xl leading-[1.05] tracking-tighter text-ink sm:text-6xl" style="--i: 1">
+			<h1 class="rise mt-5 text-5xl leading-[1.05] font-semibold tracking-tight text-ink sm:text-6xl" style="--i: 1">
 				{notFound ? "Nothing compiled" : "This page broke"}
 				<span class="block font-pixel tracking-normal text-brand-ink">{notFound ? "at this path." : "while rendering."}</span>
 			</h1>

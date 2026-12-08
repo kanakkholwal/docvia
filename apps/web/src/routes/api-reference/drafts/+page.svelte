@@ -19,7 +19,7 @@ const draft = $derived(workspace.drafts.find((d) => d.id === workspace.activeDra
 	{/key}
 {:else}
 	<div class="flex flex-1 flex-col items-center justify-center gap-3 p-8 text-center">
-		<p class="font-display text-ink text-xl tracking-tight">Drafts</p>
+		<p class="font-semibold text-ink text-xl tracking-tight">Drafts</p>
 		<p class="max-w-sm text-muted text-sm">
 			Requests to any URL, saved in this browser. They go straight from your browser, so the server
 			must allow it (CORS).
