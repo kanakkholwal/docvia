@@ -1,11 +1,12 @@
 #!/usr/bin/env node
-import { existsSync, readdirSync, readFileSync, writeFileSync } from "node:fs";
+import { existsSync, readFileSync, writeFileSync } from "node:fs";
 import { dirname, join } from "node:path";
 import { fileURLToPath } from "node:url";
 import { parseArgs } from "node:util";
+import { edgeSummary, newestResults } from "./lib/report.mjs";
 
 const here = dirname(fileURLToPath(import.meta.url));
-const target = join(here, "..", "apps/web/src/lib/benchmarks/setup.json");
+const dataDir = join(here, "..", "apps/web/src/lib/benchmarks");
 
 const { values: args, positionals } = parseArgs({
 	allowPositionals: true,
@@ -19,27 +20,9 @@ if (args.help) {
 	console.log(`Usage: node benchmarks/publish.mjs [results-dir] [--allow-dirty]
 
 Writes the docvia setup numbers from a results folder (default: the newest run) to
-apps/web/src/lib/benchmarks/setup.json, which the homepage reads.`);
+apps/web/src/lib/benchmarks/setup.json, which the homepage reads. A run with Cloudflare edge
+results (--deploy) also writes edge.json there; a --workers-only run writes only edge.json.`);
 	process.exit(0);
-}
-
-function newestResults() {
-	const root = join(here, "results");
-	if (!existsSync(root)) return undefined;
-	// Folder names sort by date but not by am/pm, so order by when each run started.
-	return readdirSync(root, { withFileTypes: true })
-		.filter(
-			(d) => d.isDirectory() && existsSync(join(root, d.name, "results.json")),
-		)
-		.map((d) => {
-			const dir = join(root, d.name);
-			const { startedAt } = JSON.parse(
-				readFileSync(join(dir, "results.json"), "utf8"),
-			);
-			return { dir, startedAt };
-		})
-		.sort((a, b) => a.startedAt.localeCompare(b.startedAt))
-		.at(-1)?.dir;
 }
 
 function refuse(dir, problems) {
@@ -48,7 +31,7 @@ function refuse(dir, problems) {
 	process.exit(1);
 }
 
-const dir = positionals[0] ?? newestResults();
+const dir = positionals[0] ?? newestResults(join(here, "results"));
 if (!dir || !existsSync(join(dir, "results.json"))) {
 	console.error("publish: no results found; run `pnpm bench` first");
 	process.exit(1);
@@ -56,6 +39,7 @@ if (!dir || !existsSync(join(dir, "results.json"))) {
 const results = JSON.parse(readFileSync(join(dir, "results.json"), "utf8"));
 const docvia = results.stacks.filter((s) => s.tool === "docvia");
 
+const workersOnly = results.options.workersOnly;
 const problems = [];
 if (docvia.length === 0) problems.push("the run has no docvia stacks");
 for (const s of docvia) {
@@ -63,7 +47,18 @@ for (const s of docvia) {
 	else if (!s.setup?.initMs)
 		problems.push(`${s.label} has no docvia init timing`);
 }
-if (results.options.runs < 3) {
+if (results.edge?.error) problems.push(`edge failed: ${results.edge.error}`);
+if (workersOnly && !results.edge) problems.push("the run has no edge results");
+for (const s of results.stacks.filter((s) => s.cloudflare?.edge)) {
+	const { requests } = s.cloudflare.edge.worker;
+	if (requests > 0 && requests < results.edge.rounds) {
+		problems.push(
+			`${s.label}: Workers Analytics has ${requests} of ${results.edge.rounds} requests`,
+		);
+	}
+}
+// Workers-only runs measure no builds, so `--runs` does not apply to them.
+if (!workersOnly && results.options.runs < 3) {
 	problems.push(
 		`only ${results.options.runs} run(s); publishing needs at least 3`,
 	);
@@ -89,5 +84,12 @@ const published = {
 	})),
 };
 
-writeFileSync(target, `${JSON.stringify(published, null, "\t")}\n`);
-console.log(`publish: ${results.id} -> ${target}`);
+const write = (file, data) => {
+	const path = join(dataDir, file);
+	writeFileSync(path, `${JSON.stringify(data, null, "\t")}\n`);
+	console.log(`publish: ${results.id} -> ${path}`);
+};
+// A Workers-only run sets up only the stacks that deploy, which would drop the others.
+if (!workersOnly) write("setup.json", published);
+if (results.edge && !results.edge.error)
+	write("edge.json", edgeSummary(results));

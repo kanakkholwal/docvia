@@ -21,6 +21,7 @@ import {
 	writeCorpus,
 } from "./lib/corpus.mjs";
 import { packDocvia } from "./lib/docvia.mjs";
+import { deleteWorkers, edgeStage, workerName } from "./lib/edge.mjs";
 import { environment, installedVersions } from "./lib/env.mjs";
 import { clientOutput, pageWeight } from "./lib/output.mjs";
 import {
@@ -51,6 +52,10 @@ const { values: args } = parseArgs({
 		keep: { type: "boolean", default: false },
 		"skip-build": { type: "boolean", default: false },
 		"skip-workers": { type: "boolean", default: false },
+		"workers-only": { type: "boolean", default: false },
+		deploy: { type: "boolean", default: false },
+		"edge-rounds": { type: "string", default: "50" },
+		"keep-workers": { type: "boolean", default: false },
 		list: { type: "boolean", default: false },
 		json: { type: "boolean", default: false },
 		help: { type: "boolean", short: "h", default: false },
@@ -67,6 +72,11 @@ if (args.help) {
   --keep            Keep the temporary apps for inspection
   --skip-build      Pack the already-built docvia packages
   --skip-workers    Skip the Cloudflare Workers build, bundle and workerd timings
+  --workers-only    Only the Cloudflare Workers measurements, at the largest --pages size
+  --deploy          Also deploy each Worker to workers.dev and measure it on Cloudflare
+                    (needs wrangler login, or CLOUDFLARE_API_TOKEN + CLOUDFLARE_ACCOUNT_ID)
+  --edge-rounds <n> Requests per deployed Worker (default: 50)
+  --keep-workers    Deploy only; measure and delete the Workers later with edge.mjs
   --list [--json]   Print the stacks; --json prints the ids a default run measures here`);
 	process.exit(0);
 }
@@ -91,12 +101,15 @@ if (args.list) {
 }
 
 const runs = Number(args.runs);
+const edgeRounds = Number(args["edge-rounds"]);
 const sizes = args.pages.split(",").map(Number);
 const wanted = args.stacks?.split(",") ?? STACKS.map((s) => s.id);
 const unknown = wanted.filter((id) => !STACKS.some((s) => s.id === id));
 if (
 	unknown.length > 0 ||
 	!(runs >= 1) ||
+	!(edgeRounds >= 1) ||
+	(args.deploy && args["skip-workers"]) ||
 	sizes.some((n) => !(n >= MIN_PAGES))
 ) {
 	console.error(
@@ -111,14 +124,26 @@ mkdirSync(args.out, { recursive: true });
 const { dir: resultsDir, name } = createResultsDir(args.out);
 const work = mkdtempSync(join(tmpdir(), "docvia-bench-"));
 
+const wrangler = `pnpm dlx wrangler@${pins.wrangler}`;
+const deployTag = Math.random().toString(36).slice(2, 7);
+
 function cleanup() {
 	killAll();
 	if (!args.keep) rmSync(work, { recursive: true, force: true });
 }
 for (const signal of ["SIGINT", "SIGTERM"]) {
-	process.on(signal, () => {
+	process.on(signal, async () => {
 		console.error(`\n${signal}: stopping servers and removing ${work}`);
 		cleanup();
+		if (!args["keep-workers"]) {
+			await deleteWorkers(
+				results.stacks
+					.map((s) => s.cloudflare?.deployment)
+					.filter((d) => d && !d.deleted)
+					.map((d) => d.name),
+				wrangler,
+			);
+		}
 		process.exit(130);
 	});
 }
@@ -248,7 +273,13 @@ async function measureDev(stack, app) {
 const results = {
 	id: name,
 	startedAt: new Date().toISOString(),
-	options: { stacks: wanted, pages: sizes, runs },
+	options: {
+		stacks: wanted,
+		pages: sizes,
+		runs,
+		workersOnly: args["workers-only"],
+		deploy: args.deploy,
+	},
 	environment: environment(repo),
 	pins,
 	stacks: [],
@@ -277,8 +308,14 @@ try {
 			sizes: {},
 		};
 		results.stacks.push(entry);
-		const issue = issueOf(stack);
-		if (issue && !args.stacks) {
+		const target = stack.workersTarget;
+		const workersIssue = !args["workers-only"]
+			? undefined
+			: !target
+				? "static assets only"
+				: (target.unsupported ?? target.platformIssues?.[process.platform]);
+		const issue = workersIssue ?? (args.stacks ? undefined : issueOf(stack));
+		if (issue) {
 			entry.skipped = issue;
 			step(`${stack.label}: skipped, ${issue}`);
 			continue;
@@ -306,7 +343,14 @@ try {
 			entry.adjustments = adjustments;
 			entry.versions = installedVersions(app, stack.versionsOf);
 
-			for (const pages of sizes) {
+			if (args["workers-only"]) {
+				writeCorpus(join(app, stack.contentDir), sizes.at(-1), {
+					ext: stack.contentExt,
+					layout: stack.contentLayout,
+					docsPath: stack.docsPath,
+				});
+			}
+			for (const pages of args["workers-only"] ? [] : sizes) {
 				step(`${stack.label}: ${pages} pages, build x${runs + 1}`);
 				writeCorpus(join(app, stack.contentDir), pages, {
 					ext: stack.contentExt,
@@ -333,7 +377,13 @@ try {
 						pins,
 						log: log(stack.id),
 						pages: sizes.at(-1),
+						deployName: args.deploy
+							? workerName(stack.id, deployTag)
+							: undefined,
 					});
+					if (entry.cloudflare.deployment) {
+						entry.cloudflare.deployment.docsPath = stack.docsPath;
+					}
 				} catch (err) {
 					entry.cloudflare = {
 						mode: stack.workers,
@@ -349,6 +399,15 @@ try {
 			step(`${stack.label}: FAILED, ${entry.error}`);
 			writeResults(resultsDir, results);
 			killAll();
+		}
+	}
+	// With --keep-workers, edge.mjs measures later, e.g. once every CI runner has deployed.
+	if (args.deploy && !args["keep-workers"]) {
+		step(`Cloudflare edge: ${edgeRounds} interleaved rounds`);
+		await edgeStage(results, { rounds: edgeRounds, wrangler, keep: false });
+		if (results.edge?.error) {
+			failed = true;
+			step(`Cloudflare edge: FAILED, ${results.edge.error}`);
 		}
 	}
 } finally {

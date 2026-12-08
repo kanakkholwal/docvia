@@ -26,6 +26,5 @@ export function nitroCloudflare(build) {
 		build,
 		env: { NITRO_PRESET: "cloudflare_module" },
 		config: ".output/server/wrangler.json",
-		pinCompatibilityDate: true,
 	};
 }

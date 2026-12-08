@@ -2,6 +2,7 @@ import { mkdtempSync, rmSync } from "node:fs";
 import { tmpdir } from "node:os";
 import { join } from "node:path";
 import { performance } from "node:perf_hooks";
+import { deploy } from "./edge.mjs";
 import {
 	fetchText,
 	freePort,
@@ -80,11 +81,14 @@ async function timings({
 	}
 }
 
-/** Switches the app to its Cloudflare target with the stack's CLI steps, then measures it. */
+/**
+ * Switches the app to its Cloudflare target with the stack's CLI steps, then measures it.
+ * With `deployName`, also deploys it to workers.dev for `measureEdge`.
+ */
 export async function measureWorkers(
 	stack,
 	app,
-	{ sh, capture, pins, log, pages },
+	{ sh, capture, pins, log, pages, deployName },
 ) {
 	const target = stack.workersTarget;
 	if (!target) return { mode: stack.workers, skipped: "static assets only" };
@@ -100,10 +104,9 @@ export async function measureWorkers(
 		wrangler: `pnpm dlx wrangler@${pins.wrangler}`,
 		args: [
 			target.config ? ` --config ${target.config}` : "",
-			// Nitro writes today's date, which the pinned workerd may not support yet.
-			target.pinCompatibilityDate
-				? ` --compatibility-date ${pins.workerdCompatibilityDate}`
-				: "",
+			// Adapters write today's date, which the pinned workerd may not support yet; one date
+			// for every stack also keeps them on the same runtime behaviour.
+			` --compatibility-date ${pins.workerdCompatibilityDate}`,
 		].join(""),
 		log,
 	};
@@ -114,11 +117,13 @@ export async function measureWorkers(
 		pages,
 		requests: 30,
 	});
+	const deployment = deployName ? await deploy(options, deployName) : undefined;
 	return {
 		mode: stack.workers,
 		...size,
 		fitsFree: size.gzipKiB <= WORKER_LIMITS_KIB.free,
 		fitsPaid: size.gzipKiB <= WORKER_LIMITS_KIB.paid,
 		...run,
+		deployment,
 	};
 }

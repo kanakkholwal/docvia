@@ -1,4 +1,10 @@
-import { existsSync, mkdirSync, writeFileSync } from "node:fs";
+import {
+	existsSync,
+	mkdirSync,
+	readdirSync,
+	readFileSync,
+	writeFileSync,
+} from "node:fs";
 import { join } from "node:path";
 import { formatKB, formatMs } from "./stats.mjs";
 
@@ -26,6 +32,39 @@ function extraSteps(stack) {
 	return steps.length > 0 ? steps.join("; ") : "none";
 }
 
+const cpuMs = (ms) => (ms === undefined ? "n/a" : `${ms} ms`);
+
+function edgeTable(results) {
+	if (!results.edge) return [];
+	if (results.edge.error) {
+		return ["## Cloudflare edge", "", `Failed: ${results.edge.error}`, ""];
+	}
+	const lines = [
+		`## Cloudflare edge (${results.edge.pages} pages, deployed to workers.dev)`,
+		"",
+		`${results.edge.rounds} rounds; each round requests one docs page from every Worker in random order.`,
+		"CPU and wall time are what Cloudflare recorded per Worker invocation (Workers Analytics);",
+		"TTFB is from this machine, so compare stacks within the table, not across machines.",
+		"",
+		"| Stack | Served by | Bundle (gzip) | CPU p50 | CPU p99 | Wall p50 | TTFB p50 | TTFB p95 | Invocations | Colo |",
+		"|---|---|---|---|---|---|---|---|---|---|",
+	];
+	for (const stack of results.stacks) {
+		const cf = stack.cloudflare;
+		if (!cf?.deployment) continue;
+		const e = cf.edge;
+		if (!e) {
+			lines.push(`| ${stack.label} | not measured |||||||||`);
+			continue;
+		}
+		lines.push(
+			`| ${stack.label} | ${e.servedBy} | ${cf.gzipKiB} KiB | ${cpuMs(e.worker.cpuP50)} | ${cpuMs(e.worker.cpuP99)} | ${cpuMs(e.worker.wallP50)} | ${formatMs(e.ttfb.median)} | ${formatMs(e.ttfb.p95)} | ${e.worker.requests}/${e.rounds} | ${e.colos.join(", ")} |`,
+		);
+	}
+	lines.push("");
+	return lines;
+}
+
 function markdown(results) {
 	const { environment: env } = results;
 	const lines = [
@@ -36,7 +75,9 @@ function markdown(results) {
 		`- Median of ${results.options.runs} runs; logs in \`logs/\``,
 		"",
 	];
-	for (const pages of results.options.pages) {
+	for (const pages of results.options.workersOnly
+		? []
+		: results.options.pages) {
 		lines.push(
 			`## ${pages} pages`,
 			"",
@@ -83,6 +124,7 @@ function markdown(results) {
 		}
 		lines.push("");
 	}
+	lines.push(...edgeTable(results));
 	lines.push(
 		"## Setup",
 		"",
@@ -112,4 +154,55 @@ export function writeResults(dir, results) {
 	} catch (err) {
 		console.error(`results.md not written: ${err.message}`);
 	}
+}
+
+/** The results folder under `root` whose run started last. */
+export function newestResults(root) {
+	if (!existsSync(root)) return undefined;
+	// Folder names sort by date but not by am/pm, so order by when each run started.
+	return readdirSync(root, { withFileTypes: true })
+		.filter(
+			(d) => d.isDirectory() && existsSync(join(root, d.name, "results.json")),
+		)
+		.map((d) => {
+			const dir = join(root, d.name);
+			const { startedAt } = JSON.parse(
+				readFileSync(join(dir, "results.json"), "utf8"),
+			);
+			return { dir, startedAt };
+		})
+		.sort((a, b) => a.startedAt.localeCompare(b.startedAt))
+		.at(-1)?.dir;
+}
+
+/** The edge numbers `verify.mjs --against` compares a fresh run with. */
+export function edgeSummary(results) {
+	return {
+		date: results.edge.measuredAt.slice(0, 10),
+		source: `benchmarks/results/${results.id}`,
+		git: results.environment.git.sha,
+		dirty: results.environment.git.dirty,
+		wrangler: results.pins.wrangler,
+		compatibilityDate: results.pins.workerdCompatibilityDate,
+		pages: results.edge.pages,
+		rounds: results.edge.rounds,
+		stacks: results.stacks
+			.filter((s) => s.cloudflare?.edge)
+			.map(({ id, label, tool, framework, versions, cloudflare: cf }) => ({
+				id,
+				label,
+				tool,
+				framework,
+				versions,
+				servedBy: cf.edge.servedBy,
+				bundleGzipKiB: cf.gzipKiB,
+				invocations: cf.edge.worker.requests,
+				cpuP50: cf.edge.worker.cpuP50 ?? null,
+				cpuP99: cf.edge.worker.cpuP99 ?? null,
+				wallP50: cf.edge.worker.wallP50 ?? null,
+				ttfbP50: cf.edge.ttfb.median,
+				ttfbP95: cf.edge.ttfb.p95,
+				colos: cf.edge.colos,
+			})),
+	};
 }

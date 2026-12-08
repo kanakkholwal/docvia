@@ -30,7 +30,9 @@
 		"version-packages": "changeset version",
 		"release": "pnpm build:packages && changeset publish",
 		"ci": "pnpm lint && pnpm build && pnpm test",
-		"bench": "node benchmarks/run.mjs"
+		"bench": "node benchmarks/run.mjs",
+		"bench:edge": "node benchmarks/run.mjs --workers-only --deploy --pages 1500",
+		"bench:verify": "node benchmarks/verify.mjs"
 	},
 	"devDependencies": {
 		"@biomejs/biome": "^2.5.15",
