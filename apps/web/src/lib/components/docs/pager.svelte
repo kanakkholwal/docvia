@@ -14,7 +14,7 @@ let { prev = null, next = null }: { prev?: Link | null; next?: Link | null } = $
 			: ''}"
 	>
 		<span class="flex flex-col gap-1 rounded-xl bg-well-body p-4 shadow-surface ring-1 ring-ink/[0.04]">
-			<span class="inline-flex items-center gap-1 font-mono text-xs text-muted {dir === 'next' ? 'justify-end' : ''}">
+			<span class="inline-flex items-center gap-1 text-xs text-muted {dir === 'next' ? 'justify-end' : ''}">
 				{#if dir === "prev"}<ArrowLeft class="size-3.5" />{/if}
 				{dir === "prev" ? "previous" : "next"}
 				{#if dir === "next"}<ArrowRight class="size-3.5" />{/if}

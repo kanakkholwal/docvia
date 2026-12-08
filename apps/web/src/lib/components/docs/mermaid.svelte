@@ -126,7 +126,7 @@ $effect(() => {
 		{/if}
 	</div>
 	{#if title}
-		<figcaption class="mt-3 text-center font-mono text-xs text-muted">
+		<figcaption class="mt-3 text-center text-xs text-muted">
 			{title}
 		</figcaption>
 	{/if}

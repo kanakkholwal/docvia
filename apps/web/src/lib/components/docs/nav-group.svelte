@@ -35,8 +35,8 @@ $effect(() => {
 });
 </script>
 
-<nav aria-label={title} class={cn("pt-5", first ? "mt-2" : "mt-5 border-t border-dashed border-hairline-strong")}>
-	<p class="mb-2 flex items-baseline gap-2 font-mono text-xs tracking-widest text-muted uppercase">
+<nav aria-label={title} class={cn(first ? "mt-2" : "mt-7")}>
+	<p class="mb-2 flex items-baseline gap-2 text-xs font-medium tracking-wider text-muted uppercase">
 		<span class="truncate">{title}</span>
 		{#if prefix}<span class="normal-case tracking-normal opacity-70">{prefix}</span>{/if}
 		<span class="ml-auto tracking-normal tabular-nums opacity-70">{items.length}</span>
@@ -45,7 +45,7 @@ $effect(() => {
 		<span
 			aria-hidden="true"
 			class={cn(
-				"pointer-events-none absolute inset-x-0 top-0 rounded-lg bg-well-body shadow-surface ring-1 ring-ink/[0.04]",
+				"pointer-events-none absolute inset-x-0 top-0 rounded-lg bg-ink/[0.06]",
 				glide && "transition-[translate,height,opacity] duration-(--duration-slow) ease-(--ease-out) motion-reduce:transition-none",
 				box && active >= 0 ? "opacity-100" : "opacity-0",
 			)}

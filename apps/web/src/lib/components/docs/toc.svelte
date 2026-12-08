@@ -25,7 +25,7 @@ const items = $derived(
 			</div>
 		</details>
 	{:else}
-		<p class="mb-3 font-mono text-xs text-muted">On this page</p>
+		<p class="mb-3 text-xs font-medium text-muted">On this page</p>
 		<TableOfContents {items} scrollOffset={80} />
 	{/if}
 {/if}

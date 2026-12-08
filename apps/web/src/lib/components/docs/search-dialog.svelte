@@ -356,16 +356,16 @@ function toggleDialog() {
 				class="flex items-center gap-4 border-t border-hairline bg-surface-soft px-4 py-2 text-[11px] text-muted"
 			>
 				<span class="flex items-center gap-1">
-					<kbd class="rounded border border-hairline bg-canvas px-1 py-0.5 font-mono">↑</kbd>
-					<kbd class="rounded border border-hairline bg-canvas px-1 py-0.5 font-mono">↓</kbd>
+					<kbd class="rounded border border-hairline bg-canvas px-1 py-0.5">↑</kbd>
+					<kbd class="rounded border border-hairline bg-canvas px-1 py-0.5">↓</kbd>
 					to navigate
 				</span>
 				<span class="flex items-center gap-1">
-					<kbd class="rounded border border-hairline bg-canvas px-1 py-0.5 font-mono">↵</kbd>
+					<kbd class="rounded border border-hairline bg-canvas px-1 py-0.5">↵</kbd>
 					to select
 				</span>
 				<span class="flex items-center gap-1">
-					<kbd class="rounded border border-hairline bg-canvas px-1 py-0.5 font-mono">esc</kbd>
+					<kbd class="rounded border border-hairline bg-canvas px-1 py-0.5">esc</kbd>
 					to close
 				</span>
 				<span class="ml-auto flex items-center gap-1">
