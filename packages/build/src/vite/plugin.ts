@@ -135,6 +135,7 @@ export function docvia(
 	const macroModules = new Map<string, Set<string>>();
 	let devServer: ViteDevServer | undefined;
 	let typesTimer: ReturnType<typeof setTimeout> | undefined;
+	let typesWrite: Promise<unknown> | undefined;
 
 	function indexCollection(collection: ResolvedCollection): Promise<void> {
 		let pending = scanned.get(collection.name);
@@ -191,7 +192,7 @@ export function docvia(
 		typesTimer = setTimeout(() => {
 			const p = getPipeline();
 			const outDir = resolve(root, p.config.outDir);
-			getIndex()
+			typesWrite = getIndex()
 				.then((pages) =>
 					emitTypeDeclarations({
 						outDir,
@@ -269,6 +270,13 @@ export function docvia(
 			isDev = resolved.command === "serve";
 			pipeline = undefined;
 			assertSourceInstalled(root);
+		},
+
+		// A dev server closing mid-write left `.docvia/` half written, and a caller deleting the
+		// app right after close (tests, scaffolders) failed with ENOTEMPTY.
+		async closeBundle() {
+			clearTimeout(typesTimer);
+			await typesWrite;
 		},
 
 		buildStart() {
