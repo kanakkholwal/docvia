@@ -551,3 +551,8 @@ html:not([data-theme-reveal]) .site-header {
 		transition: none;
 	}
 }
+
+/* Decision (product): mono is for code only; baby-ui's framed command sets its result count in mono. */
+[data-slot="command-input-wrapper"] > span[aria-hidden="true"] {
+	font-family: inherit;
+}

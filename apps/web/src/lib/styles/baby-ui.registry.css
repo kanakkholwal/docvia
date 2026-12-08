@@ -397,4 +397,8 @@
 	.group\/slider:has([data-slot="slider-thumb"]:is([data-active], [data-dragging])) .slider-glide {
 		--slider-glide: var(--duration-instant);
 	}
+	.scroll-area {
+		scrollbar-width: thin;
+		scrollbar-color: var(--border-strong) transparent;
+	}
 }

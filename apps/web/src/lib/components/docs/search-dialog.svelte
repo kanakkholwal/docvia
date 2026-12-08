@@ -3,64 +3,42 @@ import { goto } from "$app/navigation";
 import IconRoll from "#lib/components/site/icon-roll.svelte";
 import { RollText } from "#lib/components/text/roll-text/index.ts";
 import { Shortcut } from "#lib/components/ui/shortcut/index.ts";
-import { cn } from "#lib/utils.ts";
+import {
+	Command,
+	CommandDialog,
+	CommandFooter,
+	CommandGroup,
+	CommandHeader,
+	CommandHint,
+	CommandInput,
+	CommandItem,
+	CommandList,
+} from "#lib/components/ui/command/index.ts";
 import { createFetchClient, type SearchResult } from "@docvia/search";
-import { CornerDownLeft, FileText, Search, X } from "@lucide/svelte";
-import { tick } from "svelte";
-import { cubicOut } from "svelte/easing";
-import { fade, scale } from "svelte/transition";
+import { FileText, Search } from "@lucide/svelte";
 
 // Headless search: queries hit the server `/api/search` endpoint, which holds
 // the Orama index in memory. No index payload is downloaded to the browser.
 const searcher = createFetchClient("/api/search");
 
-// The header's backdrop-filter makes it the containing block for `position: fixed`,
-// so the overlay is portalled to <body> to cover the viewport.
-function portal(node: HTMLElement) {
-	document.body.appendChild(node);
-	return {
-		destroy() {
-			node.remove();
-		},
-	};
-}
-
 let open = $state(false);
 let query = $state("");
 let results = $state<SearchResult[]>([]);
-let activeIndex = $state(0);
 let status = $state<"idle" | "searching" | "ready" | "error">("idle");
-let inputEl = $state<HTMLInputElement>();
-let listEl = $state<HTMLUListElement>();
-let dialogEl = $state<HTMLElement>();
-let triggerEl: HTMLElement | null = null;
-
-const LISTBOX_ID = "docvia-search-listbox";
-const optionId = (i: number) => `docvia-search-opt-${i}`;
 
 let debounce: ReturnType<typeof setTimeout>;
 // Monotonic id so out-of-order /api/search responses can't overwrite newer ones.
 let searchId = 0;
 
-async function openDialog() {
-	// Remember what had focus so we can restore it when the dialog closes.
-	triggerEl = document.activeElement as HTMLElement | null;
-	open = true;
-	await tick();
-	inputEl?.focus();
-}
+// Sections grouped under their page, pages in order of their best hit.
+const groups = $derived.by(() => {
+	const byPage = new Map<string, SearchResult[]>();
+	for (const r of results) byPage.set(r.pageTitle, [...(byPage.get(r.pageTitle) ?? []), r]);
+	return [...byPage];
+});
 
-function closeDialog() {
-	open = false;
-	query = "";
-	results = [];
-	activeIndex = 0;
-	status = "idle";
-	triggerEl?.focus();
-	triggerEl = null;
-}
-
-function onInput() {
+function onInput(value: string) {
+	query = value;
 	clearTimeout(debounce);
 	debounce = setTimeout(runSearch, 120);
 }
@@ -69,7 +47,6 @@ async function runSearch() {
 	const term = query.trim();
 	if (!term) {
 		results = [];
-		activeIndex = 0;
 		status = "idle";
 		return;
 	}
@@ -77,7 +54,7 @@ async function runSearch() {
 	status = "searching";
 	try {
 		const hits = await searcher.search(term, { limit: 8 });
-		if (id !== searchId) return; // superseded by a newer search
+		if (id !== searchId) return;
 		results = hits;
 		status = "ready";
 	} catch {
@@ -85,7 +62,6 @@ async function runSearch() {
 		results = [];
 		status = "error";
 	}
-	activeIndex = 0;
 }
 
 /** Map an indexed section back to its docs route + anchor. */
@@ -140,60 +116,18 @@ function snippetSegments(
 }
 
 function selectResult(r: SearchResult) {
+	open = false;
+	query = "";
+	results = [];
+	status = "idle";
 	void goto(hrefFor(r));
-	closeDialog();
-}
-
-function onDialogKeydown(e: KeyboardEvent) {
-	if (e.key === "Escape") {
-		e.preventDefault();
-		closeDialog();
-	} else if (e.key === "ArrowDown") {
-		e.preventDefault();
-		activeIndex = Math.min(activeIndex + 1, results.length - 1);
-		scrollActiveIntoView();
-	} else if (e.key === "ArrowUp") {
-		e.preventDefault();
-		activeIndex = Math.max(activeIndex - 1, 0);
-		scrollActiveIntoView();
-	} else if (e.key === "Enter" && results[activeIndex]) {
-		e.preventDefault();
-		selectResult(results[activeIndex]);
-	} else if (e.key === "Tab") {
-		// Trap focus inside the dialog.
-		const focusables = dialogEl?.querySelectorAll<HTMLElement>(
-			'a[href], button:not([disabled]), input, [tabindex]:not([tabindex="-1"])',
-		);
-		if (!focusables || focusables.length === 0) return;
-		const first = focusables[0];
-		const last = focusables[focusables.length - 1];
-		if (e.shiftKey && document.activeElement === first) {
-			e.preventDefault();
-			last.focus();
-		} else if (!e.shiftKey && document.activeElement === last) {
-			e.preventDefault();
-			first.focus();
-		}
-	}
-}
-
-function scrollActiveIntoView() {
-	tick().then(() => {
-		listEl
-			?.querySelectorAll("[data-result]")
-			[activeIndex]?.scrollIntoView({ block: "nearest" });
-	});
-}
-
-function toggleDialog() {
-	open ? closeDialog() : openDialog();
 }
 </script>
 
 <!-- Trigger: search-field shape on md+, icon button on mobile -->
 <button
 	type="button"
-	onclick={openDialog}
+	onclick={() => (open = true)}
 	aria-label="Search documentation"
 	class="group/roll inline-flex size-9 items-center justify-center rounded-lg text-muted transition-[color,background-color,scale] duration-(--duration-fast) hover:bg-ink/[0.06] hover:text-ink active:scale-(--press-scale-icon) md:hidden"
 >
@@ -202,178 +136,72 @@ function toggleDialog() {
 
 <button
 	type="button"
-	onclick={openDialog}
+	onclick={() => (open = true)}
 	class="group/roll hidden h-8 items-center gap-2 rounded-lg px-2 text-sm text-muted transition-[color,background-color,scale] duration-(--duration-fast) hover:bg-ink/[0.06] hover:text-ink active:scale-(--press-scale-sm) md:inline-flex"
 >
 	<IconRoll icon={Search} class="size-4" />
 	<RollText text="Search" groupHover size="sm" class="cursor-[inherit]" />
-	<Shortcut shortcut="mod+k" ontrigger={toggleDialog} />
+	<Shortcut shortcut="mod+k" ontrigger={() => (open = !open)} />
 </button>
 
-{#if open}
-	<!-- Portalled to <body> so the overlay escapes the header's backdrop-blur
-	     containing block and covers the whole viewport. -->
-	<div use:portal>
-		<!-- Backdrop -->
-		<div
-			class="fixed inset-0 z-50 bg-ink/40 backdrop-blur-sm"
-			transition:fade={{ duration: 120 }}
-			onclick={closeDialog}
-			role="presentation"
-		></div>
-
-		<!-- Dialog -->
-		<div
-			class="fixed inset-x-0 top-[12vh] z-50 mx-auto w-[calc(100%-2rem)] max-w-xl"
-			transition:scale={{ duration: 200, start: 0.97, easing: cubicOut }}
-		>
-		<div
-			role="dialog"
-			aria-modal="true"
-			aria-label="Search documentation"
-			tabindex="-1"
-			bind:this={dialogEl} onkeydown={onDialogKeydown}
-			class="overflow-hidden rounded-xl border border-hairline bg-canvas shadow-[0_16px_48px_-12px_rgba(10,10,10,0.35)]"
-		>
-			<!-- Search field -->
-			<div class="flex items-center gap-3 border-b border-hairline px-4">
-				<Search class="h-4 w-4 shrink-0 text-muted" />
-				<!-- svelte-ignore a11y_autofocus -->
-				<input
-					bind:this={inputEl}
-					bind:value={query}
-					oninput={onInput}
-					type="text"
-					role="combobox"
-					aria-expanded={results.length > 0}
-					aria-controls={LISTBOX_ID}
-					aria-autocomplete="list"
-					aria-activedescendant={results.length ? optionId(activeIndex) : undefined}
-					placeholder="Search the docs…"
-					autocomplete="off"
-					spellcheck="false"
-					class="h-12 flex-1 bg-transparent text-[15px] text-ink placeholder:text-muted-soft focus:outline-none focus-visible:outline-none!"
-				/>
-				<button
-					type="button"
-					onclick={closeDialog}
-					aria-label="Close search"
-					class="inline-flex h-6 w-6 items-center justify-center rounded-md text-muted transition-colors duration-(--duration-fast) hover:bg-surface-card hover:text-ink"
-				>
-					<X class="h-3.5 w-3.5" />
-				</button>
-			</div>
-
-			<!-- Results -->
-			<div class="max-h-[55vh] overflow-y-auto p-2">
-				{#if status === "searching" && results.length === 0}
-					<p class="px-3 py-8 text-center text-sm text-muted">
-						Searching…
-					</p>
-				{:else if status === "error"}
-					<p class="px-3 py-8 text-center text-sm text-error">
-						Search is unavailable right now. Please try again later.
-					</p>
-				{:else if query.trim() && results.length === 0}
-					<p class="px-3 py-8 text-center text-sm text-muted">
-						No results for <span class="font-medium text-body">“{query}”</span>
-					</p>
-				{:else if results.length === 0}
-					<p class="px-3 py-8 text-center text-sm text-muted">
-						Search section titles and page content across the docs.
-					</p>
-				{:else}
-					<ul
-						bind:this={listEl}
-						id={LISTBOX_ID}
-						role="listbox"
-						aria-label="Search results"
-						class="flex flex-col gap-0.5"
-					>
-						{#each results as result, i (result.slug + result.sectionId)}
-							<li role="option" id={optionId(i)} aria-selected={i === activeIndex}>
-								<a
-									data-result
-									href={hrefFor(result)}
-									onclick={(e) => {
-										e.preventDefault();
-										selectResult(result);
-									}}
-									onmouseenter={() => (activeIndex = i)}
-									class={cn(
-										"flex items-start gap-3 rounded-md px-3 py-2.5 transition-colors duration-(--duration-fast)",
-										i === activeIndex
-											? "bg-surface-card"
-											: "hover:bg-surface-card/60",
-									)}
-								>
-									<span
-										class={cn(
-											"mt-0.5 grid h-7 w-7 shrink-0 place-items-center rounded-md border border-hairline",
-											i === activeIndex
-												? "bg-canvas text-ink"
-												: "bg-surface-card text-muted",
-										)}
-									>
-										<FileText class="h-3.5 w-3.5" />
+<CommandDialog
+	bind:open
+	variant="framed"
+	label="Search documentation"
+	description="Search section titles and page content across the docs"
+>
+	<!-- The server ranks results, so the client-side filter is off. -->
+	<Command shouldFilter={false}>
+		<CommandHeader>Search the docs</CommandHeader>
+		<CommandInput
+			placeholder="Search the docs…"
+			value={query}
+			oninput={(e) => onInput(e.currentTarget.value)}
+		/>
+		<CommandList>
+			{#if status === "error"}
+				<p class="px-4 py-10 text-center text-sm text-muted-foreground">
+					Search is unavailable right now. Please try again later.
+				</p>
+			{:else if status === "searching" && results.length === 0}
+				<p class="px-4 py-10 text-center text-sm text-muted-foreground">Searching…</p>
+			{:else if query.trim() && results.length === 0}
+				<p class="px-4 py-10 text-center text-sm text-muted-foreground">
+					No results for <span class="font-medium text-foreground">“{query}”</span>
+				</p>
+			{:else if results.length === 0}
+				<p class="px-4 py-10 text-center text-sm text-muted-foreground">
+					Search section titles and page content across the docs.
+				</p>
+			{:else}
+				{#each groups as [page, hits] (page)}
+					<CommandGroup heading={page}>
+						{#each hits as result (result.slug + result.sectionId)}
+							<CommandItem
+								value={hrefFor(result)}
+								onSelect={() => selectResult(result)}
+								class="items-start justify-start"
+							>
+								<FileText class="mt-0.5 size-4 shrink-0" />
+								<span class="min-w-0 flex-1">
+									<span class="block truncate font-medium">{result.sectionTitle}</span>
+									<span class="mt-0.5 line-clamp-2 block text-xs leading-relaxed text-muted-foreground">
+										{#each snippetSegments(result.content, query) as seg}{#if seg.hit}<mark
+													class="rounded-[3px] bg-brand/20 px-0.5 text-foreground"
+													>{seg.text}</mark
+												>{:else}{seg.text}{/if}{/each}
 									</span>
-									<span class="min-w-0 flex-1">
-										<span class="flex items-baseline gap-2">
-											<span
-												class="min-w-0 flex-1 truncate text-sm font-medium text-ink"
-											>
-												{result.sectionTitle}
-											</span>
-											<span
-												class="shrink-0 truncate text-[11px] text-muted-soft"
-											>
-												{result.pageTitle}
-											</span>
-										</span>
-										<span
-											class="mt-0.5 block text-xs leading-relaxed text-muted line-clamp-2"
-										>
-											{#each snippetSegments(result.content, query) as seg}{#if seg.hit}<mark
-														class="rounded-[3px] bg-brand/30 px-0.5 font-medium text-inherit"
-														>{seg.text}</mark
-													>{:else}{seg.text}{/if}{/each}
-										</span>
-									</span>
-									{#if i === activeIndex}
-										<CornerDownLeft
-											class="mt-1.5 h-3.5 w-3.5 shrink-0 text-muted"
-										/>
-									{/if}
-								</a>
-							</li>
+								</span>
+							</CommandItem>
 						{/each}
-					</ul>
-				{/if}
-			</div>
-
-			<!-- Footer hints -->
-			<div
-				class="flex items-center gap-4 border-t border-hairline bg-surface-soft px-4 py-2 text-[11px] text-muted"
-			>
-				<span class="flex items-center gap-1">
-					<kbd class="rounded border border-hairline bg-canvas px-1 py-0.5">↑</kbd>
-					<kbd class="rounded border border-hairline bg-canvas px-1 py-0.5">↓</kbd>
-					to navigate
-				</span>
-				<span class="flex items-center gap-1">
-					<kbd class="rounded border border-hairline bg-canvas px-1 py-0.5">↵</kbd>
-					to select
-				</span>
-				<span class="flex items-center gap-1">
-					<kbd class="rounded border border-hairline bg-canvas px-1 py-0.5">esc</kbd>
-					to close
-				</span>
-				<span class="ml-auto flex items-center gap-1">
-					<span class="h-1 w-1 rounded-full bg-brand"></span>
-					Powered by <span class="font-medium text-body">@docvia/search</span>
-				</span>
-			</div>
-		</div>
-	</div>
-	</div>
-{/if}
+					</CommandGroup>
+				{/each}
+			{/if}
+		</CommandList>
+		<CommandFooter>
+			<CommandHint keys={["↑", "↓"]}>Move</CommandHint>
+			<CommandHint keys={["↵"]}>Open</CommandHint>
+			<span class="ml-auto">Powered by <span class="font-medium text-foreground">@docvia/search</span></span>
+		</CommandFooter>
+	</Command>
+</CommandDialog>

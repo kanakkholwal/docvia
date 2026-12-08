@@ -25,9 +25,14 @@ afterNavigate(({ to }) => {
 	if (to?.url) pageview(to.url);
 });
 
+// Decision (product): template previews navigate like the templates themselves, with no page
+// fade; the crossfade is docvia.dev's own and reads as noise inside someone else's docs.
+const inPreview = (path?: string) => /^\/templates\/[^/]+/.test(path ?? "");
+
 onNavigate((navigation) => {
 	const samePage = navigation.from?.url.pathname === navigation.to?.url.pathname;
 	if (samePage || !document.startViewTransition) return;
+	if (inPreview(navigation.from?.url.pathname) || inPreview(navigation.to?.url.pathname)) return;
 	return new Promise((resolve) => {
 		document.startViewTransition(async () => {
 			resolve();
