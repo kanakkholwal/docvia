@@ -276,7 +276,7 @@ import { registry } from "@/lib/registry";
 import { source } from "@/lib/source";
 
 const getPage = createServerFn({ method: "GET" })
-  .inputValidator((slugs: string[]) => slugs)
+  .validator((slugs: string[]) => slugs)
   .handler(async ({ data: slugs }) => {
     const page = source.getPage(slugs);
     if (!page) throw notFound();
