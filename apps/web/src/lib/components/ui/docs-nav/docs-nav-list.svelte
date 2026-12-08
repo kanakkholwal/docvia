@@ -1,17 +1,30 @@
 <script lang="ts">
 import Badge from "#lib/components/ui/badge/badge.svelte";
+import { matchesCurrent } from "./match";
+import {
+	type DocsNavConnector,
+	type DocsNavSize,
+	type DocsNavVariant,
+	docsNav,
+	docsNavDot,
+	markerWidth,
+	rowState,
+} from "./variants";
 import type { DocsNavItem } from "./types";
-import { type DocsNavConnector, docsNav, markerWidth, rowState } from "./variants";
 
 let {
 	items,
 	current,
+	variant,
+	size,
 	connector,
 	rungs,
 	onNavigate,
 }: {
 	items: DocsNavItem[];
 	current?: string;
+	variant: DocsNavVariant;
+	size: DocsNavSize;
 	connector: DocsNavConnector;
 	rungs: boolean;
 	onNavigate?: (href: string, event: MouseEvent) => void;
@@ -33,21 +46,21 @@ function onEnter(event: PointerEvent, index: number) {
 <div
 	bind:this={list}
 	role="presentation"
-	class={docsNav({ connector }).list()}
+	class={docsNav({ connector, variant, size }).list()}
 	onpointerleave={() => (hovered = null)}
 >
 	{#if pill}
 		<div
 			aria-hidden="true"
-			class={docsNav({ connector, hovering: hovered !== null }).pill()}
+			class={docsNav({ connector, variant, size, hovering: hovered !== null }).pill()}
 			style:transform="translateY({pill.top}px)"
 			style:height="{pill.height}px"
 		></div>
 	{/if}
 	{#each items as item, index (item.href)}
-		{@const active = item.href === current}
+		{@const active = matchesCurrent(item, current)}
 		{@const state = rowState(active, hovered === index, hovered !== null)}
-		{@const styles = docsNav({ connector, rungs, state })}
+		{@const styles = docsNav({ connector, variant, size, rungs, state })}
 		<div class={styles.row()}>
 			<span
 				aria-hidden="true"
@@ -65,7 +78,13 @@ function onEnter(event: PointerEvent, index: number) {
 				class={styles.link()}
 			>
 				<span class={styles.label()}>{item.label}</span>
-				{#if item.badge}
+				{#if item.badge && item.badgeDot}
+					{@const dot = docsNavDot({ tone: item.badgeVariant })}
+					<span title={item.badge} class={dot.hit()}>
+						<span aria-hidden="true" class={dot.dot()}></span>
+						<span class="sr-only">{item.badge}</span>
+					</span>
+				{:else if item.badge}
 					<Badge size="sm" variant={item.badgeVariant} class={styles.badge()}>
 						{item.badge}
 					</Badge>

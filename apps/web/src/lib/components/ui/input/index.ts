@@ -1,2 +1,2 @@
 export { default as Input, default as Root } from "./input.svelte";
-export { type InputSize, input } from "./variants";
+export { type InputSize, type InputVariant, input } from "./variants";

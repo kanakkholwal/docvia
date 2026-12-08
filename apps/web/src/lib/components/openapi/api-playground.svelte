@@ -18,7 +18,14 @@ import { proxyRoute } from "#lib/api-reference.ts";
 import { onMount, untrack } from "svelte";
 import { Badge } from "#lib/components/ui/badge/index.ts";
 import { Button } from "#lib/components/ui/button/index.ts";
-import { CodeBlock } from "#lib/components/ui/code-block/index.ts";
+import {
+	CodeBlock,
+	CodeBlockActions,
+	CodeBlockContent,
+	CodeBlockCopyButton,
+	CodeBlockHeader,
+	CodeBlockTitle,
+} from "#lib/components/ui/code-block/index.ts";
 import { Field, FieldDescription, FieldGroup, FieldLabel } from "#lib/components/ui/field/index.ts";
 import { Input } from "#lib/components/ui/input/index.ts";
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from "#lib/components/ui/select/index.ts";
@@ -111,7 +118,7 @@ function tone(status: number) {
 
 	<div class="flex flex-col gap-5 p-4">
 		<div class="flex items-center gap-3">
-			<MethodBadge method={op.method} size="md" />
+			<MethodBadge method={op.method} size="default" />
 			<ApiPath path={url} class="min-w-0 flex-1 text-sm" />
 			<Button size="sm" onclick={send} loading={sending} loadingLabel="Sending" disabled={!origin}>Send</Button>
 		</div>
@@ -219,7 +226,13 @@ function tone(status: number) {
 					</TabsList>
 					<TabsContent value="body" class="mt-3">
 						{#if result.body}
-							<CodeBlock code={result.body} language={result.contentType?.split(";")[0] ?? "text"} maxHeight="28rem" />
+							<CodeBlock>
+								<CodeBlockHeader>
+									<CodeBlockTitle>{result.contentType?.split(";")[0] ?? "text"}</CodeBlockTitle>
+									<CodeBlockActions><CodeBlockCopyButton value={result.body} /></CodeBlockActions>
+								</CodeBlockHeader>
+								<CodeBlockContent code={result.body} style="max-height: 28rem" />
+							</CodeBlock>
 						{:else}
 							<p class="text-muted text-sm">Empty body.</p>
 						{/if}

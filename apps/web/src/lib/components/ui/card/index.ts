@@ -11,4 +11,10 @@ export {
 export { default as CardFooter, default as Footer } from "./card-footer.svelte";
 export { default as CardHeader, default as Header } from "./card-header.svelte";
 export { default as CardTitle, default as Title } from "./card-title.svelte";
+export {
+	type CardWellContext,
+	type CardWellFooter,
+	getCardWell,
+	setCardWell,
+} from "./context";
 export { type CardVariant, cardFrame } from "./variants";

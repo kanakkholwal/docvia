@@ -6,22 +6,53 @@ export const docsNav = tv({
 		section: "border-border/60 border-t py-2 first:border-t-0 first:pt-0",
 		// pl-1.5: the trigger's chevron (14px) and gap (8px) land the label on the rows' pl-7.
 		trigger:
-			"h-8 w-full justify-start gap-1.5 pr-3 pl-1.5 font-semibold text-xs text-muted-foreground uppercase tracking-wider hover:text-foreground",
+			"h-8 w-full justify-start gap-1.5 pr-3 pl-1.5 font-semibold text-xs text-muted-foreground hover:text-foreground",
 		count:
 			"inline-flex h-4 min-w-4 items-center justify-center rounded-full bg-foreground/[0.06] px-1 font-medium text-xs text-foreground/70 tabular-nums",
+		sectionIcon: "size-4 shrink-0",
+		sectionLabel: "min-w-0",
+		topLink:
+			"flex h-8 items-center gap-2 rounded-lg px-2 font-medium text-sm outline-none transition-colors duration-(--duration-fast) focus-visible:ring-2 focus-visible:ring-ring motion-reduce:transition-none",
 		content: "px-0 pt-1 pb-1",
 		list: "relative",
-		pill: "pointer-events-none absolute right-0 rounded-md bg-foreground/[0.06] transition-[transform,height,opacity] duration-[var(--duration-dropdown)] ease-[var(--ease-out)] motion-reduce:transition-none",
+		pill: "pointer-events-none absolute right-0 rounded-md bg-foreground/[0.06] transition-[transform,height,opacity] duration-[var(--duration-dropdown)] ease-[var(--ease-ui-out)] motion-reduce:transition-none",
 		row: "relative",
 		marker:
-			"pointer-events-none absolute duration-[var(--duration-dropdown)] ease-[var(--ease-out)] motion-reduce:transition-none",
+			"pointer-events-none absolute duration-[var(--duration-dropdown)] ease-[var(--ease-ui-out)] motion-reduce:transition-none",
 		rail: "pointer-events-none absolute top-1/2 bottom-0 left-3 border-foreground/20 border-l",
 		link: "relative z-[1] flex items-center justify-between gap-2 py-1.5 pr-3 pl-7 text-sm outline-none transition-[color,opacity] duration-(--duration-fast) focus-visible:text-foreground focus-visible:ring-2 focus-visible:ring-ring focus-visible:ring-inset motion-reduce:transition-none",
 		label:
-			"truncate transition-transform duration-[var(--duration-dropdown)] ease-[var(--ease-out)] motion-reduce:transition-none",
-		badge: "h-4.5 rounded px-1 text-[11px]",
+			"truncate transition-transform duration-[var(--duration-dropdown)] ease-[var(--ease-ui-out)] motion-reduce:transition-none",
+		badge: "h-4.5 rounded px-1 text-xs",
 	},
 	variants: {
+		variant: {
+			default: {},
+			sidebar: {
+				root: "gap-0.5",
+				section: "border-t-0 py-0.5 first:pt-0",
+				trigger:
+					"h-8 gap-2 rounded-lg px-2 font-normal text-foreground/80 text-sm normal-case tracking-normal hover:bg-foreground/[0.04] hover:text-foreground [&>[data-slot=collapsible-icon]]:order-last [&>[data-slot=collapsible-icon]]:ml-auto [&>[data-slot=collapsible-icon]]:duration-[var(--duration-dropdown)] [&[data-panel-open]>[data-slot=collapsible-icon]]:duration-[var(--duration-collapse)] [&[data-state=open]>[data-slot=collapsible-icon]]:duration-[var(--duration-collapse)]",
+				count: "ml-auto mr-1 bg-transparent text-muted-foreground",
+				sectionLabel: "flex-1 truncate",
+				// Same weight, size and row height as the links inside each section.
+				topLink: "h-8 font-normal text-foreground/80 hover:text-foreground",
+				content: "pt-0 pb-1",
+			},
+		},
+		// After `variant`, so its row heights and text win over the sidebar look.
+		size: {
+			default: {},
+			sm: {
+				trigger: "h-7 font-medium text-md",
+				topLink: "h-7 font-medium text-md",
+				link: "py-1 font-medium text-md",
+			},
+		},
+		sectionCurrent: {
+			true: {},
+			false: {},
+		},
 		connector: {
 			tick: {
 				pill: "left-0",
@@ -54,6 +85,30 @@ export const docsNav = tv({
 	},
 	compoundVariants: [
 		{
+			variant: "sidebar",
+			sectionCurrent: true,
+			class: {
+				trigger: "bg-foreground/[0.06] font-medium text-foreground",
+				topLink: "bg-foreground/[0.06] font-medium text-foreground",
+			},
+		},
+		{
+			variant: "sidebar",
+			sectionCurrent: false,
+			class: {
+				topLink:
+					"text-foreground/80 hover:bg-foreground/[0.04] hover:text-foreground",
+			},
+		},
+		// `sm` rows rest at medium, so the current one steps up to stay distinct.
+		{ size: "sm", state: "active", class: { link: "font-semibold" } },
+		{
+			variant: "sidebar",
+			size: "sm",
+			sectionCurrent: true,
+			class: { trigger: "font-semibold", topLink: "font-semibold" },
+		},
+		{
 			connector: "tick",
 			state: ["rest", "dimmed", "hovered"],
 			class: { marker: "bg-foreground/35" },
@@ -83,6 +138,9 @@ export const docsNav = tv({
 		{ rungs: true, state: "active", class: { label: "translate-x-2" } },
 	],
 	defaultVariants: {
+		variant: "default",
+		size: "default",
+		sectionCurrent: false,
 		connector: "tick",
 		rungs: false,
 		hovering: false,
@@ -93,6 +151,10 @@ export const docsNav = tv({
 export type DocsNavConnector = NonNullable<
 	VariantProps<typeof docsNav>["connector"]
 >;
+export type DocsNavVariant = NonNullable<
+	VariantProps<typeof docsNav>["variant"]
+>;
+export type DocsNavSize = NonNullable<VariantProps<typeof docsNav>["size"]>;
 export type DocsNavRowState = NonNullable<
 	VariantProps<typeof docsNav>["state"]
 >;
@@ -125,3 +187,24 @@ export function rowState(
 	if (hovered) return "hovered";
 	return anyHovered ? "dimmed" : "rest";
 }
+
+/** A status as a dot: quieter than a pill when many rows carry one. The padding is its hover area. */
+export const docsNavDot = tv({
+	slots: {
+		hit: "flex shrink-0 items-center p-1",
+		dot: "size-1.5 rounded-full",
+	},
+	variants: {
+		tone: {
+			default: { dot: "bg-foreground/35" },
+			secondary: { dot: "bg-foreground/35" },
+			outline: { dot: "bg-foreground/35" },
+			success: { dot: "bg-success" },
+			warning: { dot: "bg-warning" },
+			destructive: { dot: "bg-destructive" },
+			info: { dot: "bg-info" },
+			gold: { dot: "bg-warning" },
+		},
+	},
+	defaultVariants: { tone: "default" },
+});

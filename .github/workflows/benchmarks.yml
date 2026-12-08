@@ -2,6 +2,8 @@ name: Benchmarks
 
 # Every stack runs on its own fresh runner, so one heavy build cannot starve another of memory.
 # Results are uploaded as artifacts only: nothing is committed or published from CI.
+# With CLOUDFLARE_API_TOKEN and CLOUDFLARE_ACCOUNT_ID secrets, every runner also deploys its
+# Worker to workers.dev; the report job measures them all side by side, then deletes them.
 on:
   workflow_dispatch:
     inputs:
@@ -17,6 +19,10 @@ on:
         description: Measured runs per metric, after one warm-up
         required: false
         default: "3"
+      edge-rounds:
+        description: Requests per deployed Worker (needs the Cloudflare secrets)
+        required: false
+        default: "100"
   schedule:
     - cron: "0 3 * * 1" # Mondays 03:00 UTC
 
@@ -85,7 +91,12 @@ jobs:
           RUNS: ${{ inputs.runs || '3' }}
           NEXT_TELEMETRY_DISABLED: "1"
           ASTRO_TELEMETRY_DISABLED: "1"
-        run: node benchmarks/run.mjs --stacks "$STACK" --pages "$PAGES" --runs "$RUNS"
+          CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+        run: |
+          deploy=""
+          if [ -n "$CLOUDFLARE_API_TOKEN" ]; then deploy="--deploy --keep-workers"; fi
+          node benchmarks/run.mjs --stacks "$STACK" --pages "$PAGES" --runs "$RUNS" $deploy
 
       - name: Upload results
         if: always()
@@ -100,6 +111,9 @@ jobs:
     needs: bench
     if: always() && needs.bench.result != 'skipped'
     runs-on: ubuntu-latest
+    env:
+      CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+      CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
     steps:
       - uses: actions/checkout@v4
 
@@ -115,6 +129,17 @@ jobs:
 
       - name: Merge
         run: node benchmarks/merge.mjs runs
+
+      - name: Cloudflare edge
+        id: edge
+        if: always() && env.CLOUDFLARE_API_TOKEN != ''
+        env:
+          ROUNDS: ${{ inputs.edge-rounds || '100' }}
+        run: node benchmarks/edge.mjs --rounds "$ROUNDS"
+
+      - name: Delete benchmark Workers
+        if: always() && env.CLOUDFLARE_API_TOKEN != ''
+        run: node benchmarks/edge.mjs --delete-only
 
       - name: Job summary
         if: always()

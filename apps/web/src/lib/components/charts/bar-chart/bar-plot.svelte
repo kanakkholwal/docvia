@@ -1,7 +1,6 @@
 <script lang="ts">
 import { scaleBand, scaleLinear } from "d3-scale";
 import { type Snippet, untrack } from "svelte";
-import { setActivePoint, setCartesian, type TickScale } from "#lib/components/charts/chart/context.js";
 import type {
 	ActivePoint,
 	ChartPhase,
@@ -13,6 +12,7 @@ import type {
 } from "#lib/components/charts/chart/core.js";
 import { hoverThrottle } from "#lib/components/charts/chart/core.js";
 import { CHART_EASE, tween } from "#lib/components/charts/chart/motion.js";
+import { setActivePoint, setCartesian, type TickScale } from "#lib/components/charts/chart/context.js";
 import {
 	type BarRect,
 	barLayout,
@@ -26,9 +26,9 @@ import {
 	staggerDelay,
 	UPDATE_MS,
 } from "./bar-core";
+import type { BarEntrance, BarOrientationVariant, BarVariant } from "./variants";
 import BarSkeleton from "./bar-skeleton.svelte";
 import { type DisplayedBar, setBarChart } from "./context";
-import type { BarEntrance, BarOrientationVariant, BarVariant } from "./variants";
 
 let {
 	frame,

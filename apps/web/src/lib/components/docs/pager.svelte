@@ -19,7 +19,7 @@ let { prev = null, next = null }: { prev?: Link | null; next?: Link | null } = $
 				{dir === "prev" ? "previous" : "next"}
 				{#if dir === "next"}<ArrowRight class="size-3.5" />{/if}
 			</span>
-			<span class="font-medium text-ink"><RollText text={link.title} groupHover size="md" class="cursor-[inherit]" /></span>
+			<span class="font-medium text-ink"><RollText text={link.title} groupHover size="default" class="cursor-[inherit]" /></span>
 		</span>
 	</a>
 {/snippet}

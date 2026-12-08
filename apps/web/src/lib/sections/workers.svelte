@@ -34,35 +34,41 @@ onMount(() => {
 	const timer = setInterval(() => (lit = Math.floor(Math.random() * CHUNKS)), 900);
 	return () => clearInterval(timer);
 });
+// The card's one big number: the smallest docvia heap, against the Worker limit.
+const lightest = rows.filter((r) => r.tool.startsWith("docvia")).reduce((a, b) => (b.heap < a.heap ? b : a));
 </script>
 
-<Section id="workers" number={5} title="built for workers." description="A Worker isolate gets 128 MB and pays for every cold start. docvia keeps page bodies out of the startup path, so docs fit with room to spare.">
+<Section id="workers" title="built for workers." description="A Worker isolate gets 128 MB and pays for every cold start. docvia keeps page bodies out of the startup path, so docs fit with room to spare.">
 	<div class="grid gap-3 lg:grid-cols-5">
 		<BentoCard title="Lazy page bodies" description="The server bundle eagerly loads a small frontmatter index. Each page body is its own chunk, loaded when that page is requested." class="lg:col-span-3">
 			<div class="flex flex-1 flex-col justify-center gap-4">
 				<div>
-					<p class="mb-2 font-mono text-xs text-muted">startup</p>
-					<div class="flex h-6 items-center rounded-md bg-brand/15 px-2 font-mono text-xs text-brand-ink ring-1 ring-brand/30">
+					<p class="mb-2 text-xs text-muted">startup</p>
+					<div class="flex h-6 items-center rounded-md bg-brand/15 px-2 text-xs text-brand-ink">
 						frontmatter index, {pages.toLocaleString("en")} entries
 					</div>
 				</div>
 				<div>
-					<p class="mb-2 font-mono text-xs text-muted">on request, one chunk per page</p>
+					<p class="mb-2 text-xs text-muted">on request, one chunk per page</p>
 					<div class="grid grid-cols-[repeat(24,minmax(0,1fr))] gap-1" aria-hidden="true">
 						{#each Array(CHUNKS) as _, i}
 							<span class="chunk aspect-square rounded-[3px] bg-well-rim" data-lit={i === lit}></span>
 						{/each}
 					</div>
-					<p class="mt-2 font-mono text-xs text-muted">{CHUNKS} of {pages.toLocaleString("en")} chunks shown</p>
+					<p class="mt-2 text-xs text-muted">{CHUNKS} of {pages.toLocaleString("en")} chunks shown</p>
 				</div>
 			</div>
 		</BentoCard>
 
 		<BentoCard title="{pages.toLocaleString('en')} pages, {LIMIT_MB} MB limit" description="Heap after importing the server bundle, and the cold import time. Bars are to scale." class="lg:col-span-2">
-			<div class="flex flex-1 flex-col justify-center gap-4">
+			<div class="flex items-baseline gap-2">
+				<span class="font-display text-5xl tracking-tight text-ink tabular-nums">{lightest.heap}</span>
+				<span class="text-sm text-muted">MB of {LIMIT_MB} MB, {lightest.label}</span>
+			</div>
+			<div class="mt-auto flex flex-col gap-4 pt-8">
 				{#each rows as row}
 					<div>
-						<div class="mb-1.5 flex items-baseline justify-between gap-3 font-mono text-xs">
+						<div class="mb-1.5 flex items-baseline justify-between gap-3 text-xs">
 							<span class={row.tool.startsWith("docvia") ? "text-ink" : "text-muted"}>{row.label}</span>
 							<span class="text-muted tabular-nums">{row.heap} MB · {row.cold} ms</span>
 						</div>
@@ -78,11 +84,11 @@ onMount(() => {
 		</BentoCard>
 
 		<BentoCard title="Search on the edge" description="A standard Request handler. The index is built in memory from data compiled into the bundle." class="lg:col-span-3" bodyClass="p-0">
-			<CodeSample name="search-worker.ts" filename="src/routes/api/search/+server.ts" class="border-0" />
+			<CodeSample name="search-worker.ts" filename="src/routes/api/search/+server.ts" class="rounded-none bg-transparent" />
 		</BentoCard>
 
 		<BentoCard title="What keeps it small" description="Constraints in the design, not deploy-time workarounds." class="lg:col-span-2">
-			<ul class="divide-y divide-dashed divide-hairline-strong">
+			<ul class="flex flex-col gap-0.5">
 				{#each checks as item}
 					<li class="flex items-start gap-3 py-2.5 text-sm text-body">
 						<Check class="mt-0.5 size-4 shrink-0 text-success" />

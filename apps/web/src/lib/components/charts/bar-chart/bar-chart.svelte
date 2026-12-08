@@ -1,17 +1,17 @@
 <script lang="ts">
 import type { Snippet } from "svelte";
-import ChartFrame from "#lib/components/charts/chart/chart-frame.svelte";
-import { useChart } from "#lib/components/charts/chart/context.js";
 import type { ChartStatus, Datum, Margin, TooltipRow } from "#lib/components/charts/chart/core.js";
 import { announceRows } from "#lib/components/charts/chart/core.js";
+import ChartFrame from "#lib/components/charts/chart/chart-frame.svelte";
+import { useChart } from "#lib/components/charts/chart/context.js";
 import {
 	createAnimatedDomain,
 	createChartPhase,
 	createSeriesRegistry,
 } from "#lib/components/charts/chart/lifecycle.svelte.js";
 import { barDomain, categoryOf, summarizeBars } from "./bar-core";
-import BarPlot from "./bar-plot.svelte";
 import type { BarEntrance, BarOrientationVariant, BarVariant } from "./variants";
+import BarPlot from "./bar-plot.svelte";
 
 let {
 	data,

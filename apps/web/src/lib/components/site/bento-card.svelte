@@ -21,7 +21,7 @@ let { title, description, class: className, bodyClass, icon, children }: Props =
 	{#if children}
 		<div
 			class={cn(
-				"flex min-w-0 flex-1 flex-col rounded-xl bg-well-body p-5 shadow-surface ring-1 ring-ink/[0.04]",
+				"flex min-w-0 flex-1 flex-col rounded-xl bg-well-body p-5 shadow-surface",
 				bodyClass,
 			)}
 		>

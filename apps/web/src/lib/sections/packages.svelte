@@ -56,17 +56,17 @@ const total = groups
 	.filter(([name]) => !name.includes("/")).length;
 </script>
 
-<Section id="packages" number={6} title="what's in the box." description="{total} packages on npm, each MIT licensed. Most apps install four, and init chooses them.">
+<Section id="packages" title="what's in the box." description="{total} packages on npm, each MIT licensed. Most apps install four, and init chooses them.">
 	<div class="grid items-start gap-3 md:grid-cols-2">
 		{#each [groups.slice(0, 3), groups.slice(3)] as column}
 			<div class="grid gap-3">
 				{#each column as group}
 					<BentoCard title={group.title} description={group.description}>
-				<ul class="dim-list -my-1 divide-y divide-dashed divide-hairline-strong">
+				<ul class="dim-list -my-1 flex flex-col gap-0.5">
 					{#each group.packages as [name, body]}
 						<li>
-							<a href="/docs/packages/{name}" class="group/roll flex items-baseline gap-3 py-2.5">
-								<span class="w-36 shrink-0 font-mono text-sm text-ink">
+							<a href="/docs/packages/{name}" class="group/roll flex flex-col gap-0.5 py-2.5 sm:flex-row sm:items-baseline sm:gap-3">
+								<span class="shrink-0 text-sm font-medium text-ink sm:w-36">
 									<RollText text={name} groupHover size="sm" class="cursor-[inherit]" />
 								</span>
 								<span class="text-sm text-muted">{body}</span>

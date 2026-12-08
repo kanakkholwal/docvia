@@ -2,8 +2,8 @@
 
 <script lang="ts">
 import { cn } from "#lib/cn.js";
-import { useCartesian } from "./context";
 import { type ChartBackgroundVariant, chartBackground } from "./variants";
+import { useCartesian } from "./context";
 
 let {
 	variant = "dots",

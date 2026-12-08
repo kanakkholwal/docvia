@@ -7,4 +7,4 @@ export {
 	default as PopoverTrigger,
 	default as Trigger,
 } from "./popover-trigger.svelte";
-export { popover } from "./variants";
+export { type PopoverSize, popover } from "./variants";

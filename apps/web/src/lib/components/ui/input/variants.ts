@@ -1,23 +1,35 @@
 import { tv, type VariantProps } from "tailwind-variants";
+import {
+	controlSize,
+	fieldFocus,
+	fieldFrame,
+	fieldText,
+} from "#lib/control.js";
 
 export const input = tv({
 	base: [
-		"w-full rounded-lg border border-input bg-background text-foreground",
-		"placeholder:text-muted-foreground",
-		"transition-[box-shadow,border-color] duration-[var(--duration-press)] ease-[var(--ease-out)]",
-		"outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring",
-		"disabled:cursor-not-allowed disabled:opacity-50",
-		"aria-[invalid=true]:border-[var(--destructive)] aria-[invalid=true]:focus-visible:ring-[color-mix(in_oklch,var(--destructive)_40%,transparent)]",
+		fieldFrame({ focus: "none" }),
+		"w-full min-w-0 placeholder:text-muted-foreground",
 	],
 	variants: {
 		size: {
-			sm: "h-8 px-2.5 text-xs",
-			md: "h-9 px-3 text-sm",
-			lg: "h-10 px-3.5 text-sm",
-			xl: "h-12 px-4 text-base",
+			sm: [controlSize({ size: "sm" }), fieldText({ size: "sm" }), "px-2.5"],
+			default: [
+				controlSize({ size: "default" }),
+				fieldText({ size: "default" }),
+				"px-3",
+			],
+			lg: [controlSize({ size: "lg" }), fieldText({ size: "lg" }), "px-3.5"],
+			xl: [controlSize({ size: "xl" }), fieldText({ size: "xl" }), "px-4"],
+		},
+		/** `ring` (default): focus is the accent edge plus a soft halo; `outline`: a crisp 2px edge. */
+		variant: {
+			outline: fieldFocus({ focus: "edge" }),
+			ring: fieldFocus({ focus: "halo" }),
 		},
 	},
-	defaultVariants: { size: "md" },
+	defaultVariants: { size: "default", variant: "ring" },
 });
 
 export type InputSize = NonNullable<VariantProps<typeof input>["size"]>;
+export type InputVariant = NonNullable<VariantProps<typeof input>["variant"]>;

@@ -2,7 +2,6 @@
 
 <script lang="ts">
 import { cn } from "#lib/cn.js";
-import { useCartesian } from "./context";
 import { fittedTicks, Y_TICK_GAP } from "./core";
 import {
 	CHART_DURATION,
@@ -12,6 +11,7 @@ import {
 	tween,
 } from "./motion";
 import { type ChartGridVariant, chartGrid } from "./variants";
+import { useCartesian } from "./context";
 
 let {
 	variant = "dashed",

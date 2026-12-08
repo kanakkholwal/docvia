@@ -10,6 +10,6 @@ let {
 }: { children?: Snippet; class?: string } & HTMLAttributes<HTMLDivElement> = $props();
 </script>
 
-<div {...rest} data-slot="card-content" class={cn("px-6", classProp)}>
+<div {...rest} data-slot="card-content" class={cn("px-4", classProp)}>
 	{@render children?.()}
 </div>

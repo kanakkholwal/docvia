@@ -15,7 +15,11 @@ import {
 	type TocTrack,
 	thumbStyle,
 } from "./toc-core";
-import { type TableOfContentsVariant, tableOfContents } from "./variants";
+import {
+	type TableOfContentsSize,
+	type TableOfContentsVariant,
+	tableOfContents,
+} from "./variants";
 
 let {
 	items,
@@ -25,6 +29,7 @@ let {
 	onActiveChange,
 	root,
 	variant = "curve",
+	size = "default",
 	indicator = true,
 	class: className,
 }: {
@@ -39,12 +44,14 @@ let {
 	/** Scroll container holding the headings; the window when omitted. */
 	root?: HTMLElement | null;
 	variant?: TableOfContentsVariant;
+	/** `sm` sets 13px link text for dense side rails. */
+	size?: TableOfContentsSize;
 	/** A dot that rides the rail to the edge of the headings in view. */
 	indicator?: boolean;
 	class?: string;
 } = $props();
 
-const styles = $derived(tableOfContents({ variant, indicator }));
+const styles = $derived(tableOfContents({ variant, indicator, size }));
 const curve = $derived(variant === "curve");
 
 let list = $state<HTMLElement>();
@@ -119,7 +126,37 @@ $effect(() => {
 const thumb = $derived(track && range ? thumbStyle(track, range, up) : "");
 </script>
 
-<nav aria-label={label} bind:this={list} class={cn(styles.root(), className)}>
+{#if variant === "minimap"}
+	<nav
+		data-slot="table-of-contents-minimap"
+		aria-label={label}
+		class={cn(styles.minimap(), className)}
+	>
+		<ul class={styles.minimapList()}>
+			{#each items as item, i (item.id)}
+				{@const current = range !== null && i >= range[0] && i <= range[1]}
+				<li>
+					<a
+						href="#{item.id}"
+						data-depth={item.depth}
+						data-active={current ? "" : undefined}
+						aria-current={current ? "location" : undefined}
+						class={styles.minimapLink()}
+					>
+						<span class={styles.minimapLabel()}>{item.label}</span>
+						<span aria-hidden="true" class={styles.minimapTick()}></span>
+					</a>
+				</li>
+			{/each}
+		</ul>
+	</nav>
+{:else}
+<nav
+	data-slot="table-of-contents"
+	aria-label={label}
+	bind:this={list}
+	class={cn(styles.root(), className)}
+>
 	{#if track}
 		<div
 			aria-hidden="true"
@@ -140,6 +177,7 @@ const thumb = $derived(track && range ? thumbStyle(track, range, up) : "");
 		{@const r = itemRail(items, i, curve)}
 		{@const current = range !== null && i >= range[0] && i <= range[1]}
 		<a
+			data-slot="table-of-contents-link"
 			href="#{item.id}"
 			aria-current={current ? "location" : undefined}
 			class={[styles.link(), i === 0 && "pt-0", i === items.length - 1 && "pb-0"]}
@@ -166,3 +204,4 @@ const thumb = $derived(track && range ? thumbStyle(track, range, up) : "");
 		</a>
 	{/each}
 </nav>
+{/if}

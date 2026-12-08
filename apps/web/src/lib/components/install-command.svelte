@@ -35,7 +35,7 @@ async function copy() {
 
 <div
 	class={cn(
-		"install inline-flex w-full max-w-md flex-col overflow-hidden rounded-xl border border-hairline bg-surface-soft text-left",
+		"install inline-flex w-full max-w-md flex-col overflow-hidden rounded-xl bg-well-rim text-left",
 		className,
 	)}
 >
@@ -43,7 +43,7 @@ async function copy() {
 	<div
 		role="tablist"
 		aria-label="Package manager"
-		class="flex items-center border-b border-hairline px-2"
+		class="flex items-center px-2"
 	>
 		{#each managers as m (m.id)}
 			<button

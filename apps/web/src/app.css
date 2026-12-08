@@ -1,6 +1,18 @@
+/* Decision (product): baby-ui's look, cleaner: borderless tonal surfaces, generous space, subtle
+   motion, one violet accent, plain copy. Replaced the Vite-derived system (borders, 8px radius). */
 @import "tailwindcss";
+/* baby-ui's tokens, then docvia's colour roles over them (same specificity, later wins). */
+@import "./lib/styles/baby-ui.tokens.css";
 @import "./lib/styles/baby-ui.css";
 @import "./lib/styles/baby-ui.components.css";
+
+/* Upstream bug: shimmer-text reads --shimmer-settle but never registers it, so while active the
+   gradient is invalid and the text renders transparent. Registered, it also transitions. */
+@property --shimmer-settle {
+	syntax: "<number>";
+	inherits: true;
+	initial-value: 0;
+}
 
 /* baby-ui writes `dark:`; docvia themes by attribute, not the OS setting. */
 @custom-variant dark (&:where([data-theme="dark"], [data-theme="dark"] *));
@@ -190,14 +202,18 @@
 	--color-border: var(--hairline);
 	--color-border-strong: var(--hairline-strong);
 	--color-control: var(--control-border);
-	--color-accent: var(--brand);
-	--color-accent-fg: var(--on-brand);
+	/* shadcn's accent is the neutral hover surface baby-ui paints menus with, not the brand:
+	   violet here lit up every hovered menu link. Matches the 6% ink of the other hover fills. */
+	--color-accent: color-mix(in oklab, var(--ink) 6%, transparent);
+	--color-accent-fg: var(--ink);
+	--color-accent-foreground: var(--ink);
 	--color-accent-subtle: var(--brand-soft);
 	--color-info: var(--brand-ink);
 	--color-warn: var(--warning);
 	--color-danger: var(--error);
 
-	/* Satoshi stands in for vite.dev's unlicensable APK Protocol. JetBrains Mono
+	/* Decision (product): Satoshi is for home page headings only; docs, API reference and error
+	   pages set headings in Inter. Satoshi holds -0.05em tracking. JetBrains Mono
 	   matches Inter's x-height (0.550 vs 0.546 em), so inline code needs no resize. */
 	--font-sans: "Inter Variable", "Inter", ui-sans-serif, system-ui, sans-serif;
 	--font-display:
@@ -393,7 +409,8 @@ body {
 }
 
 /* --- Motion (portfolio set) --- */
-/* Top-level blocks rise once on first paint; --i staggers siblings. CSS-only, so no-JS still shows content. */
+/* Top-level blocks rise once on first paint; --i staggers siblings. CSS-only, so no-JS still shows content.
+   Decision (product): entrances stay under 300ms and move at most 8px, never blocking input. */
 .rise {
 	animation: rise var(--duration-slow) var(--ease-out) both;
 	animation-delay: calc(var(--i, 0) * var(--stagger-step));

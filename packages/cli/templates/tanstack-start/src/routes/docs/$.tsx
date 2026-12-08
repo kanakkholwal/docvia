@@ -5,7 +5,7 @@ import { source } from "~lib/source";
 
 // Runs on the server only, so page bodies load there and the browser receives just this page.
 const getPage = createServerFn({ method: "GET" })
-	.inputValidator((slugs: string[]) => slugs)
+	.validator((slugs: string[]) => slugs)
 	.handler(async ({ data: slugs }) => {
 		const page = source.getPage(slugs);
 		if (!page) throw notFound();

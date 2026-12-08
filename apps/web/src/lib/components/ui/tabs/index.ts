@@ -9,4 +9,9 @@ export {
 	default as TabsTrigger,
 	default as Trigger,
 } from "./tabs-trigger.svelte";
-export { type TabsSize, type TabsVariant, tabsFrame } from "./variants";
+export {
+	type TabsOrientation,
+	type TabsSize,
+	type TabsVariant,
+	tabsFrame,
+} from "./variants";

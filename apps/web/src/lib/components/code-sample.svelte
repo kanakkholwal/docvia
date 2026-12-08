@@ -1,73 +1,33 @@
 <script lang="ts">
 import { type SnippetName, snippets } from "#lib/snippets.ts";
 import { cn } from "#lib/utils.ts";
-import { Check, Copy } from "@lucide/svelte";
+import CopyButton from "#lib/components/ui/copy-button/copy-button.svelte";
 import { highlighted } from "virtual:docvia-snippets";
 
 type Props = {
 	name: SnippetName;
-	/** Filename shown in the window chrome. Omit for a bare block. */
+	/** Filename shown above the code. Omit for a bare block. */
 	filename?: string;
 	class?: string;
 };
 let { name, filename, class: className }: Props = $props();
 
-let copied = $state(false);
-
 const html = $derived(highlighted[name]);
 const meta = $derived(snippets[name]);
-const lineCount = $derived(meta.code.split("\n").length);
-
-async function copy() {
-	try {
-		await navigator.clipboard.writeText(meta.code);
-		copied = true;
-		setTimeout(() => (copied = false), 1600);
-	} catch {
-		/* clipboard unavailable, no-op */
-	}
-}
 </script>
 
-<div class={cn("overflow-hidden rounded-xl border border-hairline bg-canvas", className)}>
+<!-- The well: filename on the tinted rim, code on the inset surface; no rules between them. -->
+<div class={cn("overflow-hidden rounded-2xl bg-well-rim p-1", className)}>
 	{#if filename}
-		<div
-			class="flex items-center justify-between gap-2 border-b border-hairline bg-surface-card px-4 py-2 font-mono text-xs"
-		>
-			<span class="flex items-center gap-1.5 text-ink">
-				<span class="h-1.5 w-1.5 rounded-full bg-brand"></span>
-				{filename}
-			</span>
-			<button
-				onclick={copy}
-				aria-label={copied ? "Copied" : "Copy code"}
-				class="inline-flex h-7 w-7 shrink-0 items-center justify-center rounded-md text-muted transition-[color,background-color,transform] duration-(--duration-fast) ease-out active:scale-[0.9] hover:bg-surface-soft hover:text-ink"
-			>
-				{#if copied}
-					<Check class="h-3.5 w-3.5 text-check" />
-				{:else}
-					<Copy class="h-3.5 w-3.5" />
-				{/if}
-			</button>
+		<div class="flex items-center justify-between gap-2 py-1 pr-1 pl-3 text-xs text-ink">
+			<span class="truncate">{filename}</span>
+			<CopyButton text={meta.code} iconOnly class="bg-transparent" />
 		</div>
 	{/if}
-
 	<!-- Shiki output, generated at build time by vite-plugin-snippets. -->
-	<div class="code-sample overflow-x-auto p-5 text-[13px] leading-[1.6]">
+	<div class="code-sample overflow-x-auto rounded-xl bg-canvas p-5 text-[13px] leading-[1.6]">
 		{@html html}
 	</div>
-
-	{#if filename}
-		<div
-			class="flex items-center justify-between border-t border-hairline bg-surface-card px-4 py-2 font-mono text-[11px] text-muted"
-		>
-			<span>{meta.lang} · {lineCount} lines</span>
-			<span class="flex items-center gap-1.5">
-				<span class="h-1.5 w-1.5 rounded-full bg-success"></span>
-				typed
-			</span>
-		</div>
-	{/if}
 </div>
 
 <style>

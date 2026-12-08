@@ -47,11 +47,17 @@ const faqs = [
 ];
 </script>
 
-<Section id="faq" number={7} title="questions." description="If yours is missing, open a discussion on GitHub.">
-	<Accordion.Root type="single" class="w-full max-w-3xl divide-y-0 rounded-none border-0 border-t border-dashed border-hairline-strong">
+<!-- Heading beside the questions, so a long list never leaves half the section empty. -->
+<Section
+	id="faq"
+	title="questions."
+	description="If yours is missing, open a discussion on GitHub."
+	class="lg:grid lg:grid-cols-[minmax(0,1fr)_minmax(0,1.6fr)] lg:items-start lg:gap-16 lg:[&>div:first-child]:sticky lg:[&>div:first-child]:top-28"
+>
+	<Accordion.Root type="single" class="flex w-full flex-col gap-2 divide-y-0 overflow-visible rounded-none">
 			{#each faqs as item, i}
-				<Accordion.Item value="faq-{i}" class="border-b border-dashed border-hairline-strong">
-					<Accordion.Trigger class="py-4 text-left text-base font-medium text-ink">{item.q}</Accordion.Trigger>
+				<Accordion.Item value="faq-{i}" class="rounded-xl bg-well-rim px-1">
+					<Accordion.Trigger class="py-4 text-left text-base font-medium text-ink hover:bg-transparent">{item.q}</Accordion.Trigger>
 					<Accordion.Content class="pb-4 text-sm leading-relaxed text-body">{item.a}</Accordion.Content>
 				</Accordion.Item>
 			{/each}

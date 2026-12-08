@@ -11,3 +11,9 @@ export {
 	default as AccordionTrigger,
 	default as Trigger,
 } from "./accordion-trigger.svelte";
+export {
+	type AccordionItemIds,
+	accordionItem,
+	setAccordionItem,
+} from "./context";
+export { type AccordionMotion, accordion } from "./variants";

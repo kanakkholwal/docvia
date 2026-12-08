@@ -1,7 +1,14 @@
 <script lang="ts">
 import { Send } from "@lucide/svelte";
 import { Badge } from "#lib/components/ui/badge/index.ts";
-import { CodeBlock } from "#lib/components/ui/code-block/index.ts";
+import {
+	CodeBlock,
+	CodeBlockActions,
+	CodeBlockContent,
+	CodeBlockCopyButton,
+	CodeBlockHeader,
+	CodeBlockTitle,
+} from "#lib/components/ui/code-block/index.ts";
 import { Tabs, TabsContent, TabsList, TabsTrigger } from "#lib/components/ui/tabs/index.ts";
 import type { Result } from "./workspace.svelte.ts";
 
@@ -53,7 +60,13 @@ function size(bytes: number) {
 			</TabsList>
 			<TabsContent value="body" class="mt-3 min-h-0 pb-3">
 				{#if result.body}
-					<CodeBlock code={result.body} language={result.contentType?.split(";")[0] ?? "text"} maxHeight="calc(100dvh - 14rem)" />
+					<CodeBlock>
+						<CodeBlockHeader>
+							<CodeBlockTitle>{result.contentType?.split(";")[0] ?? "text"}</CodeBlockTitle>
+							<CodeBlockActions><CodeBlockCopyButton value={result.body} /></CodeBlockActions>
+						</CodeBlockHeader>
+						<CodeBlockContent code={result.body} style="max-height: calc(100dvh - 14rem)" />
+					</CodeBlock>
 				{:else}
 					<p class="text-muted text-sm">Empty body.</p>
 				{/if}

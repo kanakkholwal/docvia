@@ -2,8 +2,8 @@
 
 <script lang="ts">
 import { cn } from "#lib/cn.js";
-import { usePlot } from "./context";
 import { type ChartSelectionEdge, chartSelection } from "./variants";
+import { usePlot } from "./context";
 
 let { edge = "dashed", class: className }: { edge?: ChartSelectionEdge; class?: string } =
 	$props();

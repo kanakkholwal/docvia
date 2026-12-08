@@ -188,10 +188,10 @@ onMount(() => {
 	onpointerleave={() => (hovering = false)}
 >
 	<div class="flex flex-wrap items-center justify-between gap-2 px-2 pt-1 pb-1.5">
-		<span class="px-1 font-mono text-xs text-muted">~/my-app</span>
+		<span class="px-1 text-xs text-muted">~/my-app</span>
 		<div class="flex items-center gap-0.5">
 			<Select type="single" bind:value={framework as string} items={frameworkItems}>
-				<SelectTrigger variant="ghost" size="xs" aria-label="Framework" class="font-mono text-muted hover:text-ink">
+				<SelectTrigger variant="ghost" size="xs" aria-label="Framework" class="text-muted hover:text-ink">
 					<SelectValue />
 				</SelectTrigger>
 				<SelectContent size="xs">
@@ -199,7 +199,7 @@ onMount(() => {
 				</SelectContent>
 			</Select>
 			<Select type="single" bind:value={manager as string} items={managerItems}>
-				<SelectTrigger variant="ghost" size="xs" aria-label="Package manager" class="font-mono text-muted hover:text-ink">
+				<SelectTrigger variant="ghost" size="xs" aria-label="Package manager" class="text-muted hover:text-ink">
 					<SelectValue />
 				</SelectTrigger>
 				<SelectContent size="xs">
@@ -211,7 +211,7 @@ onMount(() => {
 	<div
 		bind:this={body}
 		aria-live="off"
-		class="no-scrollbar h-[400px] overflow-y-auto rounded-xl bg-well-body p-5 font-mono text-[13px] leading-[1.7] ring-1 ring-ink/[0.04] [&>p]:whitespace-pre"
+		class="no-scrollbar h-[400px] overflow-y-auto rounded-xl bg-well-body p-5 font-mono text-[13px] leading-[1.7] [&>p]:whitespace-pre"
 	>
 		<p>
 			<span class="text-muted">$</span> <span class="text-ink">{command.slice(0, typed)}</span>{#if typed < command.length}<span class="caret">▍</span>{/if}

@@ -30,9 +30,11 @@ import Workers from "#lib/sections/workers.svelte";
 	]}
 />
 
+<!-- Decision (product): no "trusted by" logos or testimonials until real users can be named;
+     borrowed social proof reads as a knock-off. Numbers and the stack list carry the proof. -->
 <Hero />
 
-<div class="mx-auto flex max-w-page flex-col gap-24 px-5 py-20 sm:px-10 sm:py-24 lg:px-16">
+<div class="mx-auto flex max-w-page flex-col gap-28 px-5 py-24 sm:gap-36 sm:px-10 sm:py-32 lg:px-16">
 	<Statement />
 	<HowItWorks />
 	<Renderers />

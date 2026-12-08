@@ -1,31 +1,37 @@
 import { tv, type VariantProps } from "tailwind-variants";
+import { fieldFocus, fieldFrame, fieldText } from "#lib/control.js";
 
 export const textarea = tv({
 	base: [
-		"min-h-16 w-full rounded-lg border text-foreground leading-relaxed",
-		"placeholder:text-muted-foreground",
-		"transition-[box-shadow,border-color] duration-[var(--duration-press)] ease-[var(--ease-out)]",
-		"outline-none focus-visible:border-ring focus-visible:ring-2 focus-visible:ring-ring",
-		"disabled:cursor-not-allowed disabled:opacity-50",
-		"aria-[invalid=true]:border-[var(--destructive)] aria-[invalid=true]:focus-visible:ring-[color-mix(in_oklch,var(--destructive)_40%,transparent)]",
+		fieldFrame({ focus: "none" }),
+		"w-full leading-relaxed placeholder:text-muted-foreground",
 	],
 	variants: {
+		// No fixed height: the ladder's radius and text, with a min height that grows with the size.
 		size: {
-			sm: "px-2.5 py-1.5 text-xs",
-			md: "px-3 py-2 text-sm",
-			lg: "px-3.5 py-2.5 text-sm",
-			xl: "px-4 py-3 text-base",
+			sm: [fieldText({ size: "sm" }), "min-h-14 rounded-md px-2.5 py-1.5"],
+			default: [
+				fieldText({ size: "default" }),
+				"min-h-16 rounded-lg px-3 py-2",
+			],
+			lg: [fieldText({ size: "lg" }), "min-h-20 rounded-lg px-3.5 py-2.5"],
+			xl: [fieldText({ size: "xl" }), "min-h-24 rounded-xl px-4 py-3"],
 		},
 		variant: {
-			outline: "border-input bg-background",
-			soft: "border-transparent bg-card",
+			outline: fieldFocus({ focus: "edge" }),
+			soft: [
+				"bg-card shadow-none hover:shadow-none",
+				fieldFocus({ focus: "edge" }),
+			],
+			// The outline look plus a soft focus halo.
+			ring: fieldFocus({ focus: "halo" }),
 		},
 		autoGrow: {
 			true: "resize-none overflow-y-hidden",
 			false: "resize-y",
 		},
 	},
-	defaultVariants: { size: "md", variant: "outline", autoGrow: false },
+	defaultVariants: { size: "default", variant: "ring", autoGrow: false },
 });
 
 export type TextareaSize = NonNullable<VariantProps<typeof textarea>["size"]>;

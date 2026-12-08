@@ -5,6 +5,7 @@ import { goto } from "$app/navigation";
 import { page } from "$app/state";
 import { onMount } from "svelte";
 import { type TabRef, tabKey, workspace } from "#lib/components/api-workspace/workspace.svelte.ts";
+import SiteNavbar from "#lib/components/site/site-navbar.svelte";
 import ThemeToggle from "#lib/components/theme-toggle.svelte";
 import type { BadgeVariant } from "#lib/components/ui/badge/index.ts";
 import { DocsNav } from "#lib/components/ui/docs-nav/index.ts";
@@ -121,7 +122,10 @@ function newDraft() {
 }
 </script>
 
-<div class="flex h-dvh overflow-hidden bg-background text-body">
+<!-- The site navbar above a workspace that fills the rest of the viewport. -->
+<div class="flex h-dvh flex-col overflow-hidden bg-background text-body">
+<SiteNavbar sticky={false} />
+<div class="flex min-h-0 flex-1 overflow-hidden">
 	<aside
 		class={cn(
 			"fixed inset-y-0 left-0 z-40 flex w-72 shrink-0 flex-col border-border border-r bg-background transition-transform md:static md:translate-x-0",
@@ -130,8 +134,7 @@ function newDraft() {
 		aria-label="API operations"
 	>
 		<div class="flex h-12 shrink-0 items-center gap-2 border-border border-b px-4">
-			<a href="/" class="font-display text-ink tracking-tight">docvia</a>
-			<span class="text-muted text-sm">/ {data.index.title}</span>
+			<span class="font-medium text-ink text-sm">{data.index.title}</span>
 			<button type="button" class="ml-auto md:hidden" aria-label="Close navigation" onclick={() => (navOpen = false)}>
 				<X class="size-4" />
 			</button>
@@ -207,4 +210,5 @@ function newDraft() {
 			{@render children()}
 		</main>
 	</div>
+</div>
 </div>

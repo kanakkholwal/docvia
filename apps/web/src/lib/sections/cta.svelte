@@ -19,7 +19,7 @@ function track(event: PointerEvent) {
 		bind:this={field}
 		onpointermove={track}
 		role="presentation"
-		class="field relative overflow-hidden rounded-xl bg-well-body px-6 py-14 text-center shadow-surface ring-1 ring-ink/[0.04] sm:py-20"
+		class="field relative overflow-hidden rounded-xl bg-well-body px-6 py-14 text-center shadow-surface sm:py-20"
 	>
 		<h2 id="cta-title" class="relative font-pixel text-3xl text-ink sm:text-5xl">ship docs with your app.</h2>
 		<p class="relative mx-auto mt-4 max-w-md text-body">

@@ -14,17 +14,17 @@ const transcript = [
 ];
 
 const hosts = [
-	{ name: "Next.js", note: "build/next, webpack and Turbopack", path: siNextdotjs.path },
+	{ name: "Next.js", note: "build/next", path: siNextdotjs.path },
 	{ name: "SvelteKit", note: "build/vite", path: siSvelte.path },
 	{ name: "TanStack Start", note: "build/vite", path: siTanstack.path },
 	{ name: "Standalone", note: "docvia build, no framework", path: "" },
 ];
 </script>
 
-<Section id="quickstart" number={4} title="start in one command." description="Run init in an app you already have. It finds your framework, writes the docs routes and installs what they need.">
+<Section id="quickstart" title="start in one command." description="Run init in an app you already have. It finds your framework, writes the docs routes and installs what they need.">
 	<div class="grid gap-3 lg:grid-cols-5">
 		<BentoCard title="init writes the routes and patches your config" description="Output from a fresh create-next-app." class="lg:col-span-3" bodyClass="p-0">
-			<InstallCommand class="max-w-none rounded-none border-0 border-b border-dashed border-hairline-strong bg-transparent" />
+			<InstallCommand class="max-w-none rounded-none bg-transparent" />
 			<div class="overflow-x-auto p-5 font-mono text-sm leading-6">
 				{#each transcript as line}
 					<p><span class="text-muted">{line.dim}</span>  <span class="text-ink">{line.text}</span></p>
@@ -38,16 +38,18 @@ const hosts = [
 		</BentoCard>
 
 		<BentoCard title="Where it runs" description="Rendered with React or Svelte." class="lg:col-span-2">
-			<ul class="divide-y divide-dashed divide-hairline-strong">
+			<ul class="grid flex-1 auto-rows-fr grid-cols-2 gap-2">
 				{#each hosts as host}
-					<li class="flex items-center gap-3 py-3">
+					<li class="flex min-h-28 flex-col justify-between gap-4 rounded-xl bg-ink/[0.03] p-4">
 						{#if host.path}
-							<svg viewBox="0 0 24 24" class="size-4 shrink-0 fill-ink" aria-hidden="true"><path d={host.path} /></svg>
+							<svg viewBox="0 0 24 24" class="size-5 shrink-0 fill-ink" aria-hidden="true"><path d={host.path} /></svg>
 						{:else}
-							<SquareTerminal class="size-4 shrink-0 text-ink" />
+							<SquareTerminal class="size-5 shrink-0 text-ink" />
 						{/if}
-						<span class="text-sm text-ink">{host.name}</span>
-						<span class="ml-auto truncate font-mono text-xs text-muted">{host.note}</span>
+						<span class="flex flex-col gap-0.5">
+							<span class="text-sm font-medium text-ink">{host.name}</span>
+							<span class="text-xs text-pretty text-muted">{host.note}</span>
+						</span>
 					</li>
 				{/each}
 			</ul>

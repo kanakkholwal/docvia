@@ -20,6 +20,9 @@ export default defineConfig({
 	define: {
 		__DOCVIA_VERSION__: JSON.stringify(cliVersion),
 	},
+	// mermaid is imported lazily, so Vite found it mid-session and re-optimized: open tabs then
+	// got 504 "Outdated Optimize Dep" and client navigation stalled on the landing page.
+	optimizeDeps: { include: ["mermaid"] },
 	plugins: [
 		tailwindcss(),
 		sveltekit({

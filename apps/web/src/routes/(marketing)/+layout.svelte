@@ -1,13 +1,13 @@
 <script lang="ts">
 import SiteFooter from "#lib/components/site-footer.svelte";
-import SiteHeader from "#lib/components/site-header.svelte";
+import SiteNavbar from "#lib/components/site/site-navbar.svelte";
 import Wordmark from "#lib/components/site/wordmark.svelte";
 import type { Snippet } from "svelte";
 
 let { children }: { children: Snippet } = $props();
 </script>
 
-<SiteHeader />
+<SiteNavbar />
 
 <main id="main" tabindex="-1" class="outline-none">
 	{@render children()}
