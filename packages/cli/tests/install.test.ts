@@ -25,6 +25,12 @@ describe("dependenciesFor", () => {
 			expect.arrayContaining(["lucide-static", "simple-icons"]),
 		);
 		expect(dependenciesFor("sveltekit").dev).not.toContain("lucide-static");
+		expect(
+			dependenciesFor("sveltekit", "atlas", ["bits-ui"]).runtime,
+		).toContain("bits-ui");
+		expect(
+			dependenciesFor("sveltekit", undefined, ["bits-ui"]).runtime,
+		).not.toContain("bits-ui");
 	});
 
 	it("installs only packages that exist in this repo, never subpaths", () => {

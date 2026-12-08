@@ -271,3 +271,10 @@
 .atlas-prose [data-slot="alert-description"] :where(p, ul, ol, pre) {
 	margin: 0;
 }
+
+/* Mono is for code only; baby-ui's framed command sets its result count in mono. */
+:where(:root:has(.atlas))
+	[data-slot="command-input-wrapper"]
+	> span[aria-hidden="true"] {
+	font-family: inherit;
+}
