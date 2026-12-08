@@ -1,5 +1,27 @@
 # @docvia/cli
 
+## 3.1.0
+
+### Minor Changes
+
+- 9a36c40: `docvia init --template atlas` scaffolds a full docs layout for SvelteKit, driven by `site` in `docvia.config.ts` and built on baby-ui components: a navbar with section tabs, a ⌘K command-palette search and a theme toggle; a sidebar with icons and collapsible groups; a "Copy page" split button (copy the Markdown, view it, or open it in ChatGPT, Claude or Perplexity) backed by a prerendered `page.md` for every page; callouts for `:::note`, `:::info`, `:::tip`, `:::check`, `:::warning` and `:::danger`; an "On this page" outline that follows the reader; a home page from `site.home`; light and dark themes from `site.theme`; and a drawer on phones.
+  
+  - Templates are slot sets (`Layout`, `Page`, `Home`, `Callout`) that take their data as props, under `templates/layouts/<id>/`. The scaffolded routes import them from `src/routes/docs/_template/`, so restyling is swapping that folder. Template sources are exported as `@docvia/cli/templates/*`.
+  - The baby-ui components a template uses are vendored inside it (`svelte/vendor/`), so the app owns every file. Its stylesheet is its own Tailwind v4 entry, scoped to pages that mount the template, so the app's own styles are untouched. `init` adds `tailwindcss()` to the Vite config when missing and installs `bits-ui`, `tailwind-variants`, `tailwind-merge`, `clsx`, `tailwindcss` and `@tailwindcss/vite`.
+- ba15d5b: `docvia init` sets up a template as a sequence of steps (layout, components, config, Tailwind, dependencies) that each report their progress, and asks which layout to use when run interactively without `--template`.
+  
+  - A template's `meta.json` lists its baby-ui `components`. `init` copies those components and every file they import, and installs exactly the packages those files use, so unused components never land in the app.
+  - The final summary folds component files into one line.
+  - `@docvia/build`: closing a Vite dev server now waits for a pending `.docvia/` type write, so deleting the app right after close no longer fails with `ENOTEMPTY`.
+
+### Patch Changes
+
+- 3e0d380: `docvia init` on TanStack Start uses `createServerFn().validator()`, the method TanStack Start 1.170 ships; the generated docs route called `.inputValidator()`, which 1.170 removed, so every docs page answered 500.
+- Updated dependencies [192554c]
+- Updated dependencies [ba15d5b]
+  - @docvia/core@3.1.0
+  - @docvia/build@3.1.0
+
 ## 3.0.0
 
 ### Major Changes
