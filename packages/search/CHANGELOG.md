@@ -1,5 +1,14 @@
 # @docvia/search
 
+## 3.1.0
+
+### Patch Changes
+
+- Updated dependencies [192554c]
+- Updated dependencies [ba15d5b]
+  - @docvia/core@3.1.0
+  - @docvia/build@3.1.0
+
 ## 3.0.0
 
 ### Major Changes
