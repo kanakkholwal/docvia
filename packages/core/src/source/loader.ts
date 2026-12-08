@@ -1,3 +1,5 @@
+import type { SiteNavigation } from "../site/types";
+import { buildNavigation, type NavigationResult } from "./navigation";
 import type { PageTree } from "./runtime";
 
 /** `meta.json` in a content folder (fumadocs-compatible subset). */
@@ -40,6 +42,11 @@ export interface Page<D> {
 export interface LoaderOptions<D> {
 	baseUrl: string;
 	source: Source<D>;
+	/**
+	 * `site.navigation`: when set, it orders the sidebar and `meta.json` files are ignored.
+	 * Decision (product): navigation is the main way; folders and `meta.json` are the fallback.
+	 */
+	navigation?: SiteNavigation;
 }
 
 export interface LoaderOutput<D> {
@@ -47,6 +54,8 @@ export interface LoaderOutput<D> {
 	getPages(): Page<D>[];
 	getPageTree(): PageTree.Root;
 	readonly pageTree: PageTree.Root;
+	/** The navigation build, with listed-but-missing and unlisted pages; undefined without `navigation`. */
+	getNavigation(): NavigationResult | undefined;
 	/** Resolve a link like `/docs/guide#setup` to its page and hash. */
 	getPageByHref(href: string): { page: Page<D>; hash?: string } | undefined;
 	generateParams<K extends string = "slug">(
@@ -176,8 +185,22 @@ export function loader<D extends { title?: string; order?: number }>(
 		};
 	}
 
+	let navigation: NavigationResult | undefined;
+	const getNavigation = (): NavigationResult | undefined => {
+		if (options.navigation && !navigation) {
+			navigation = buildNavigation(
+				options.navigation,
+				pages,
+				metas.get("")?.title ?? "Docs",
+			);
+		}
+		return navigation;
+	};
+
 	let tree: PageTree.Root | undefined;
 	const getPageTree = (): PageTree.Root => {
+		const fromNavigation = getNavigation();
+		if (fromNavigation) return fromNavigation.tree;
 		if (!tree) {
 			const root = folder("");
 			// The top-level index is a normal first page, not a folder index.
@@ -193,6 +216,7 @@ export function loader<D extends { title?: string; order?: number }>(
 		getPage: (slugs = []) => byKey.get(slugs.filter(Boolean).join("/")),
 		getPages: () => pages,
 		getPageTree,
+		getNavigation,
 		get pageTree() {
 			return getPageTree();
 		},

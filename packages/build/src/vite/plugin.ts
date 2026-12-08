@@ -4,6 +4,7 @@ import { join, resolve } from "node:path";
 import type { docviaConfig, RendererAdapter } from "@docvia/core";
 import { docviaError } from "@docvia/core";
 import { resolveConfigPath, resolveProject } from "../config";
+import { checkSite, generateSiteModule, resolveSiteIcons } from "../site";
 import {
 	assertCollectionDirs,
 	assertComponentsExist,
@@ -41,6 +42,7 @@ const IDS = {
 	source: "virtual:docvia/source",
 	browser: "virtual:docvia/source/browser",
 	registry: "virtual:docvia/registry",
+	site: "virtual:docvia/site",
 } as const;
 const RESOLVED = new Map<string, string>(
 	Object.values(IDS).map((id) => [id, `\0${id}`]),
@@ -273,6 +275,9 @@ export function docvia(
 			// Cheap checks only: no content is read here.
 			assertComponentsExist(requireConfig(), root);
 			assertCollectionDirs(getPipeline().collections);
+			for (const issue of checkSite(requireConfig(), configPath)) {
+				this.warn(`site: ${issue.path}: ${issue.message}`);
+			}
 		},
 
 		resolveId(id) {
@@ -289,6 +294,12 @@ export function docvia(
 				return collection ? generateBodiesModule(root, collection) : null;
 			}
 			if (!RESOLVED_IDS.includes(id)) return null;
+			if (id === `\0${IDS.site}`) {
+				const site = requireConfig().site;
+				const { icons, warnings } = resolveSiteIcons(site, root);
+				for (const warning of warnings) this.warn(`site: ${warning}`);
+				return generateSiteModule(site, false, icons);
+			}
 			if (id === `\0${IDS.registry}`) {
 				if (isDev && resolveComponents(requireConfig(), root).length === 0) {
 					this.warn(

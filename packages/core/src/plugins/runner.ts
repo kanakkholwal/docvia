@@ -194,5 +194,6 @@ export function defineConfig<
 			name: config.theme?.name ?? "default",
 			options: config.theme?.options ?? {},
 		},
+		site: config.site,
 	};
 }

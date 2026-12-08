@@ -25,6 +25,8 @@ export namespace PageTree {
 		url: string;
 		/** Links to another site (from `[Text](https://...)` in `meta.json`). */
 		external?: boolean;
+		/** An `IconRef` from the site config (`lucide:rocket`); never set from `meta.json`. */
+		icon?: string;
 		$id?: string;
 	}
 	export interface Folder {
@@ -33,8 +35,9 @@ export namespace PageTree {
 		children: Node[];
 		index?: Item;
 		defaultOpen?: boolean;
-		/** A root folder starts its own sidebar (`"root": true` in `meta.json`). */
+		/** A root folder starts its own sidebar (`"root": true` in `meta.json`, or a navigation tab). */
 		root?: boolean;
+		icon?: string;
 		$id?: string;
 	}
 	export interface Separator {

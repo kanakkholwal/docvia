@@ -225,7 +225,11 @@ function DocviaNode({
 			return (
 				// data-hid is the anchor point for client-side island hydration
 				<div data-hid={id} className="docvia-component-wrapper">
-					<Component {...(props as Record<string, unknown>)}>
+					{/* Registry defaults first, the node's own attributes on top, as at compile time. */}
+					<Component
+						{...resolved.defaultProps}
+						{...(props as Record<string, unknown>)}
+					>
 						{childSlot}
 					</Component>
 				</div>
