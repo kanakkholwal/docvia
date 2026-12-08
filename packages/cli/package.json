@@ -8,7 +8,8 @@
 	},
 	"exports": {
 		".": "./dist/index.js",
-		"./package.json": "./package.json"
+		"./package.json": "./package.json",
+		"./templates/*": "./templates/*"
 	},
 	"files": [
 		"bin.mjs",
@@ -37,7 +38,8 @@
 		"build": "tsdown",
 		"dev": "tsdown --watch --no-clean",
 		"typecheck": "tsc --noEmit",
-		"test": "vitest run"
+		"test": "vitest run",
+		"vendor": "node scripts/vendor-baby-ui.mjs"
 	},
 	"dependencies": {
 		"@docvia/build": "workspace:*",
@@ -53,7 +55,14 @@
 	},
 	"devDependencies": {
 		"@docvia/core": "workspace:*",
+		"@sveltejs/kit": "catalog:",
 		"@types/node": "catalog:",
+		"bits-ui": "^2.19.5",
+		"clsx": "^2.1.1",
+		"svelte": "catalog:",
+		"tailwind-merge": "^3.7.0",
+		"tailwind-variants": "^3.3.1",
+		"tailwindcss": "^4.3.3",
 		"typescript": "catalog:"
 	},
 	"publishConfig": {

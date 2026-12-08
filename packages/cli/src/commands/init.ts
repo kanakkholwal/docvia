@@ -21,7 +21,7 @@ import {
 	patchTailwindCss,
 	patchViteConfig,
 } from "../init/patch";
-import { planFiles } from "../init/scaffold";
+import { planFiles, templateProblem } from "../init/scaffold";
 import { c, fmtMs } from "../logger";
 import { isPackageManager } from "../pm";
 import * as ui from "../ui";
@@ -36,6 +36,8 @@ export interface InitOptions {
 	readonly yes: boolean;
 	/** Overwrite files that already exist. */
 	readonly force: boolean;
+	/** A layout template from `templates/layouts`, e.g. `atlas`. */
+	readonly template?: string;
 }
 
 const FRAMEWORKS = Object.keys(FRAMEWORK_LABEL) as Framework[];
@@ -57,12 +59,17 @@ function devUrl(project: Project): string {
 	return `http://localhost:${port}/docs`;
 }
 
-function patchConfig(project: Project): PatchResult | undefined {
+function patchConfig(
+	project: Project,
+	template?: string,
+): PatchResult | undefined {
 	if (project.framework === "standalone") return undefined;
 	const kind = project.framework === "next" ? "next" : "vite";
 	const file = findConfig(project.root, kind);
 	if (!file) throw new Error(`no ${kind}.config file found in ${project.root}`);
-	return kind === "next" ? patchNextConfig(file) : patchViteConfig(file);
+	return kind === "next"
+		? patchNextConfig(file)
+		: patchViteConfig(file, { tailwind: template !== undefined });
 }
 
 async function chooseFramework(
@@ -107,13 +114,23 @@ export async function runInit(opts: InitOptions): Promise<void> {
 			project = { ...project, pm: opts.pm, pmSource: "flag" };
 		}
 
-		const files = planFiles(project);
+		const template = opts.template;
+		const problem = template
+			? templateProblem(template, project.framework)
+			: undefined;
+		if (problem) {
+			ui.cancelOutro(problem);
+			process.exitCode = 1;
+			return;
+		}
+		const files = planFiles(project, template);
 		const conflicts = files.filter((f) => f.exists);
 		ui.note(
 			[
 				`${c.dim("framework")}  ${FRAMEWORK_LABEL[project.framework]}`,
 				`${c.dim("packages ")}  ${project.pm} ${c.dim(`(${project.pmSource})`)}`,
 				`${c.dim("content  ")}  content/docs`,
+				...(template ? [`${c.dim("template ")}  ${template}`] : []),
 				`${c.dim("routes   ")}  ${project.framework === "standalone" ? "none" : `${rel(root, join(root, project.routesDir, "docs"))}/`}`,
 			].join("\n"),
 			basename(root),
@@ -152,7 +169,7 @@ export async function runInit(opts: InitOptions): Promise<void> {
 
 		const manual: string[] = [];
 		try {
-			const patched = patchConfig(project);
+			const patched = patchConfig(project, template);
 			if (patched?.code) {
 				await writeFile(patched.file, patched.code);
 				written.push(`${rel(root, patched.file)} ${c.dim("(updated)")}`);
@@ -183,7 +200,7 @@ export async function runInit(opts: InitOptions): Promise<void> {
 			);
 		}
 
-		const deps = dependenciesFor(project.framework);
+		const deps = dependenciesFor(project.framework, template);
 		if (opts.install) {
 			const spin = ui.spinner();
 			const t0 = performance.now();

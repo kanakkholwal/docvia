@@ -8,7 +8,11 @@ import {
 	patchTailwindCss,
 	patchViteConfig,
 } from "../src/init/patch";
-import { planFiles } from "../src/init/scaffold";
+import {
+	layoutTemplates,
+	planFiles,
+	templateProblem,
+} from "../src/init/scaffold";
 
 let root: string;
 
@@ -109,6 +113,19 @@ describe("patchViteConfig", () => {
 		expect(patchViteConfig(join(root, "vite.config.ts")).code).toBeUndefined();
 	});
 
+	it("adds tailwindcss() for a template only when the config lacks it", async () => {
+		await write(
+			"vite.config.ts",
+			'import { docvia } from "@docvia/build/vite";\nexport default { plugins: [docvia()] };\n',
+		);
+		const file = join(root, "vite.config.ts");
+		const { code } = patchViteConfig(file, { tailwind: true });
+		expect(code).toContain('import tailwindcss from "@tailwindcss/vite";');
+		expect(code).toContain("plugins: [tailwindcss(), docvia()]");
+		await write("vite.config.ts", code as string);
+		expect(patchViteConfig(file, { tailwind: true }).code).toBeUndefined();
+	});
+
 	it("explains a config it cannot patch", async () => {
 		await write("vite.config.ts", "export default {};\n");
 		expect(() => patchViteConfig(join(root, "vite.config.ts"))).toThrow(
@@ -165,6 +182,57 @@ describe("planFiles", () => {
 		expect(route?.content).toContain('from "../../lib/source"');
 		expect(route?.content).not.toContain("~lib");
 		expect(files.some((f) => f.path.endsWith("-docs.css"))).toBe(true);
+	});
+});
+
+describe("planFiles with the atlas template", () => {
+	const rel = (path: string) =>
+		path
+			.slice(root.length + 1)
+			.split("\\")
+			.join("/");
+
+	it("writes template-agnostic routes and the template's slots into _template/", async () => {
+		await pkg({ dependencies: { "@sveltejs/kit": "3" } });
+		const files = planFiles(detectProject(root), "atlas");
+		const paths = files.map((f) => rel(f.path));
+		for (const path of [
+			"docvia.config.ts",
+			"src/lib/source.ts",
+			"src/routes/docs/+layout.svelte",
+			"src/routes/docs/[...slug]/+page.svelte",
+			"src/routes/docs/[...slug]/page.md/+server.ts",
+			"src/routes/docs/_template/Layout.svelte",
+			"src/routes/docs/_template/Page.svelte",
+			"src/routes/docs/_template/Home.svelte",
+			"src/routes/docs/_template/parts/Navbar.svelte",
+			"src/routes/docs/_template/atlas.css",
+			"src/routes/api/search/+server.ts",
+			"content/docs/index.md",
+		]) {
+			expect(paths).toContain(path);
+		}
+		expect(paths).not.toContain("src/routes/docs/DocsTree.svelte");
+		expect(new Set(paths).size).toBe(paths.length);
+
+		const byPath = (end: string) =>
+			files.find((f) => rel(f.path).endsWith(end))?.content;
+		expect(byPath("_template/contract.ts")).toContain(
+			"export interface LayoutProps",
+		);
+		expect(byPath("src/lib/source.ts")).toContain(
+			"navigation: site?.navigation",
+		);
+		expect(byPath("page.md/+server.ts")).not.toContain("~lib");
+	});
+
+	it("lists templates from their meta.json and explains unsupported frameworks", () => {
+		expect(layoutTemplates().map((t) => t.id)).toContain("atlas");
+		expect(templateProblem("atlas", "sveltekit")).toBeUndefined();
+		expect(templateProblem("atlas", "next")).toMatch(/supports svelte for now/);
+		expect(templateProblem("nope", "sveltekit")).toMatch(
+			/Unknown --template "nope"/,
+		);
 	});
 });
 

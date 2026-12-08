@@ -1,0 +1,18 @@
+{
+	"items": [
+		"button",
+		"card",
+		"alert",
+		"code-block",
+		"command",
+		"docs-nav",
+		"table-of-contents",
+		"split-button",
+		"sheet",
+		"theme-toggle",
+		"shortcut",
+		"scroll-area",
+		"separator",
+		"tokens"
+	]
+}

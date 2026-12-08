@@ -1,0 +1,6 @@
+{
+	"id": "atlas",
+	"name": "Atlas",
+	"description": "Product docs with top tabs, an icon sidebar, a card home page and a Copy page menu.",
+	"frameworks": ["svelte"]
+}

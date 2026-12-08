@@ -18,7 +18,8 @@
 			"!**/coverage",
 			"!**/docvia-env.d.ts",
 			"!**/CHANGELOG.md",
-			"!**/baby-ui.registry.css"
+			"!**/baby-ui.registry.css",
+			"!**/templates/layouts/*/svelte/vendor"
 		]
 	},
 	"formatter": {
